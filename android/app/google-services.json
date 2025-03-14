@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "759280648025",
+    "project_id": "labmaid-auth-24a67",
+    "storage_bucket": "labmaid-auth-24a67.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759280648025:android:535047368c083612161648",
+        "android_client_info": {
+          "package_name": "com.example.labmaid"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWPiUIOkutU5AXelD-sOZ4UeNKhrAQSUs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
