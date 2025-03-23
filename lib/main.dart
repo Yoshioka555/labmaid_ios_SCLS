@@ -14,25 +14,14 @@ import 'dart:async';
 
 Future<void> main() async {
   final startupTimer = Stopwatch()..start();
-  // Flutterエンジンが初期化されるまで待機
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Webプラットフォームの場合、Firebaseを初期化
-  if(kIsWeb) {
-    await Firebase.initializeApp(
-        options: FirebaseOptions(
-          apiKey: Constants.apiKey,
-          appId: Constants.appId,
-          messagingSenderId: Constants.messagingSenderId,
-          projectId: Constants.projectId,
-        )
-    );
-  }
-  // その他のプラットフォームの場合、デフォルトのFirebaseオプションを使用して初期化
-  else {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+  // Web でも `firebase_options.dart` を使用する
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  if (!kIsWeb) {
     // 位置情報の許可をリクエスト
     await requestLocationPermission();
     await initializeBackgroundService(); // バックグラウンドサービスの初期化
@@ -43,11 +32,9 @@ Future<void> main() async {
     print('アプリ起動時間：${startupTimer.elapsedMilliseconds}ms');
   });
 
-  // MyAppウィジェットをルートとして実行
-  runApp(
-    const MyApp()
-  );
+  runApp(const MyApp());
 }
+
 
 Future<void> requestLocationPermission() async {
   // フォアグラウンドの位置情報権限をリクエスト
