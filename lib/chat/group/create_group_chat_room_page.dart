@@ -29,8 +29,15 @@ class _AddRoomPage extends State<AddRoomPage> {
       });
 
   List<GroupChatMemberCreate> getMembersByGroup(List<GroupChatMemberCreate> users, String targetGroup) {
-    return users.where((user) => user.group == targetGroup).toList();
+    return users
+        .where((user) => user.group == targetGroup)
+        .where((user) => ![
+      'tERUcUIEJAcS8kHqvsxsighdDs93', // 旧ahi
+      'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2'  // 旧徳永
+    ].contains(user.id))
+        .toList();
   }
+
 
   @override
   Widget build(BuildContext context) {

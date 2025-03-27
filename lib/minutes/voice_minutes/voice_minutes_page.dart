@@ -62,7 +62,9 @@ class _AlertDialogSampleState extends State<AlertDialogSample> {
 }
 
 class _VoiceMemoPageState extends State<VoiceMemoPage> {
-  late Record audioRecord;
+  //late Record audioRecord;
+
+  late AudioRecorder audioRecord;
 
   //録音中かどうか
   bool _isRecording = false;
@@ -95,16 +97,16 @@ class _VoiceMemoPageState extends State<VoiceMemoPage> {
 
   @override
   void initState() {
-    audioRecord = Record();
+    audioRecord = AudioRecorder();
     super.initState();
   }
 
   @override
   void dispose() {
-    audioRecord.dispose();
     _stopWatchTimer.dispose();
     super.dispose();
   }
+
 
   Future<void> startRecording(int num) async {
     try {
@@ -114,9 +116,15 @@ class _VoiceMemoPageState extends State<VoiceMemoPage> {
         filePath.add('${appDocDirectory.path}/myRecording$num.m4a');
         tempPath = filePath[num];
         debugPrint(tempPath);
+
         await audioRecord.start(
+          const RecordConfig(
+            encoder: AudioEncoder.aacLc,
+            bitRate: 128000,
+          ),
           path: tempPath,
         );
+
         setState(() {
           _isRecording = true;
         });
@@ -125,6 +133,7 @@ class _VoiceMemoPageState extends State<VoiceMemoPage> {
       debugPrint('Record Start エラー : $e');
     }
   }
+
 
   Future<void> stopRecording() async {
     try {
@@ -136,6 +145,7 @@ class _VoiceMemoPageState extends State<VoiceMemoPage> {
       debugPrint('Record Stop エラー : $e');
     }
   }
+
 
   void splitRecording() {
     if (_isRecording) {

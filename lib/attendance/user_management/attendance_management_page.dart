@@ -46,30 +46,28 @@ class _AttendanceManagementPage extends State<AttendanceManagementPage> {
   Future<void> _fetchAttendanceUserList() async {
     var uri = Uri.parse('${httpUrl}users_attendance');
 
-    // GETリクエストを送信
     var response = await http.get(uri);
 
-    // レスポンスのステータスコードを確認
     if (response.statusCode == 200) {
-      // レスポンスボディをUTF-8でデコード
       var responseBody = utf8.decode(response.bodyBytes);
-
-      // JSONデータをデコード
       final List<dynamic> body = jsonDecode(responseBody);
 
-      // 必要なデータを取得
       if (mounted) {
         setState(() {
-          users = body.map((dynamic json) => UserAttendanceData.fromJson(json)).toList();
+          users = body
+              .map((dynamic json) => UserAttendanceData.fromJson(json))
+              .where((user) => ![
+            'tERUcUIEJAcS8kHqvsxsighdDs93',  // 旧ahi
+            'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2'   // 旧徳永
+          ].contains(user.id))
+              .toList();
         });
       }
-
-      // 取得したデータを使用する
     } else {
-      // リクエストが失敗した場合の処理
       print('リクエストが失敗しました: ${response.statusCode}');
     }
   }
+
 
   Future attendanceUpdate(String updateStatus) async {
     var uri = Uri.parse('${httpUrl}update_user_status/$firebaseUserId');

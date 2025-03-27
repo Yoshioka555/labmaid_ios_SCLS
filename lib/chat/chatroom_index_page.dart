@@ -121,9 +121,16 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       // 必要なデータを取得
       if (mounted) {
         setState(() {
-          userData = body.map((dynamic json) => UserPrivateChatData.fromJson(json)).toList();
+          userData = body
+              .map((dynamic json) => UserPrivateChatData.fromJson(json))
+              .where((user) => ![
+            'tERUcUIEJAcS8kHqvsxsighdDs93', // 旧ahi
+            'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2'  // 旧徳永
+          ].contains(user.id))
+              .toList();
         });
       }
+
 
       // 取得したデータを使用する
     } else {

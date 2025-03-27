@@ -27,35 +27,30 @@ class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
   }
 
   Future<void> fetchLocationMemberList() async {
-
-    // ユーザを取得する
     var url = Uri.parse('${httpUrl}users');
 
-    // GETリクエストを送信
     var responseGet = await http.get(url);
 
-    // レスポンスのステータスコードを確認
     if (responseGet.statusCode == 200) {
-      // レスポンスボディをUTF-8でデコード
       var responseBody = utf8.decode(responseGet.bodyBytes);
-
-      // JSONデータをデコード
       final List<dynamic> body = jsonDecode(responseBody);
 
-      // 必要なデータを取得
       if (mounted) {
         setState(() {
-          userData = body.map((dynamic json) => UserData.fromJson(json)).toList();
+          userData = body
+              .map((dynamic json) => UserData.fromJson(json))
+              .where((user) => ![
+            'tERUcUIEJAcS8kHqvsxsighdDs93',//旧ahi
+            'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2',//旧徳永
+          ].contains(user.id))
+              .toList();
         });
       }
-
-      // 取得したデータを使用する
     } else {
-      // リクエストが失敗した場合の処理
       print('リクエストが失敗しました: ${responseGet.statusCode}');
     }
-
   }
+
 
   void _connectWebSocket() {
     _channel = WebSocketChannel.connect(

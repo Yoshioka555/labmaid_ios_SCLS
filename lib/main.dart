@@ -14,14 +14,25 @@ import 'dart:async';
 
 Future<void> main() async {
   final startupTimer = Stopwatch()..start();
+  // Flutterエンジンが初期化されるまで待機
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Web でも `firebase_options.dart` を使用する
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
-  if (!kIsWeb) {
+  // Webプラットフォームの場合、Firebaseを初期化
+  if(kIsWeb) {
+    await Firebase.initializeApp(
+        options: FirebaseOptions(
+          apiKey: Constants.apiKey,
+          appId: Constants.appId,
+          messagingSenderId: Constants.messagingSenderId,
+          projectId: Constants.projectId,
+        )
+    );
+  }
+  // その他のプラットフォームの場合、デフォルトのFirebaseオプションを使用して初期化
+  else {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     // 位置情報の許可をリクエスト
     await requestLocationPermission();
     await initializeBackgroundService(); // バックグラウンドサービスの初期化
@@ -32,9 +43,11 @@ Future<void> main() async {
     print('アプリ起動時間：${startupTimer.elapsedMilliseconds}ms');
   });
 
-  runApp(const MyApp());
+  // MyAppウィジェットをルートとして実行
+  runApp(
+    const MyApp()
+  );
 }
-
 
 Future<void> requestLocationPermission() async {
   // フォアグラウンドの位置情報権限をリクエスト
@@ -85,7 +98,7 @@ class MyApp extends StatelessWidget {
       //テキストエラーや背景色を設定しなくても、自動的にいい感じの色味にしてくれる
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.white,
+          seedColor: Colors.white,
         ),
         //MaterialDesign3
         useMaterial3: true,
