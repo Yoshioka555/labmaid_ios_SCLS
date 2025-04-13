@@ -64,10 +64,11 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       // 必要なデータを取得
       if (mounted) {
         setState(() {
-          groupChatRoomList = body.map((dynamic json) => GetGroupChatRoomData.fromJson(json)).toList();
+          groupChatRoomList = body
+              .map((dynamic json) => GetGroupChatRoomData.fromJson(json))
+              .toList();
         });
       }
-
     } else {
       // リクエストが失敗した場合の処理
       print('リクエストが失敗しました: ${response.statusCode}');
@@ -124,13 +125,12 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
           userData = body
               .map((dynamic json) => UserPrivateChatData.fromJson(json))
               .where((user) => ![
-            'tERUcUIEJAcS8kHqvsxsighdDs93', // 旧ahi
-            'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2'  // 旧徳永
-          ].contains(user.id))
+                    'tERUcUIEJAcS8kHqvsxsighdDs93', // 旧ahi
+                    'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2' // 旧徳永
+                  ].contains(user.id))
               .toList();
         });
       }
-
 
       // 取得したデータを使用する
     } else {
@@ -140,7 +140,8 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
 
     if (myData != null) {
       // 参加中のグループチャットの一覧を取得
-      var uriEntryGroup = Uri.parse('${httpUrl}get_entry_group_chat_room/${myData!.id}');
+      var uriEntryGroup =
+          Uri.parse('${httpUrl}get_entry_group_chat_room/${myData!.id}');
       // GETリクエストを送信
       var responseEntryGroup = await http.get(uriEntryGroup);
 
@@ -155,17 +156,19 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
         //　必要なデータを取得
         if (mounted) {
           setState(() {
-            groupChatData = body.map((dynamic json) => GroupChatRoomData.fromJson(json)).toList();
+            groupChatData = body
+                .map((dynamic json) => GroupChatRoomData.fromJson(json))
+                .toList();
           });
         }
-
       } else {
         // リクエストが失敗した場合の処理
         print('リクエストが失敗しました: ${responseEntryGroup.statusCode}');
       }
 
       // 参加していないグループチャット一覧を取得する
-      var uriNotEntryGroup = Uri.parse('${httpUrl}get_not_entry_group_chat_room/${myData!.id}');
+      var uriNotEntryGroup =
+          Uri.parse('${httpUrl}get_not_entry_group_chat_room/${myData!.id}');
       // GETリクエストを送信
       var responseNotEntryGroup = await http.get(uriNotEntryGroup);
 
@@ -179,16 +182,16 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
         // 必要なデータを取得
         if (mounted) {
           setState(() {
-            notGroupChatData = body.map((dynamic json) => GroupChatRoomData.fromJson(json)).toList();
+            notGroupChatData = body
+                .map((dynamic json) => GroupChatRoomData.fromJson(json))
+                .toList();
           });
         }
-
       } else {
         // リクエストが失敗した場合の処理
         print('リクエストが失敗しました: ${responseNotEntryGroup.statusCode}');
       }
     }
-
   }
 
   void _connectWebSocket() {
@@ -202,13 +205,14 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       if (decodedMessage['type'] == 'broadcast') {
         final messageData = decodedMessage['message'];
         final String userId = messageData['user_id'];
-        final DateTime updatedAt = DateTime.parse(messageData['updated_at'] as String);
+        final DateTime updatedAt =
+            DateTime.parse(messageData['updated_at'] as String);
         // 対象メッセージを探し、isRead を更新
         final int index = userData.indexWhere((user) => user.id == userId);
         if (index != -1) {
           final user = userData[index];
           user.updatedAt = updatedAt;
-          user.unreadCount ++;
+          user.unreadCount++;
           setState(() {
             userData.removeAt(index);
             userData.insert(0, user);
@@ -232,13 +236,15 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       if (decodedMessage['type'] == 'broadcast') {
         final messageData = decodedMessage['message'];
         final int groupChatRoomId = messageData['group_chat_room_id'];
-        final DateTime updatedAt = DateTime.parse(messageData['updated_at'] as String);
+        final DateTime updatedAt =
+            DateTime.parse(messageData['updated_at'] as String);
         // 対象メッセージを探し、isRead を更新
-        final int index = groupChatData.indexWhere((group) => group.id == groupChatRoomId);
+        final int index =
+            groupChatData.indexWhere((group) => group.id == groupChatRoomId);
         if (index != -1) {
           final group = groupChatData[index];
           group.updatedAt = updatedAt;
-          group.unreadCount ++;
+          group.unreadCount++;
           setState(() {
             groupChatData.removeAt(index);
             groupChatData.insert(0, group);
@@ -255,7 +261,8 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
     final currentUser = FirebaseAuth.instance.currentUser;
 
     // MyUser情報を取得
-    var uri = Uri.parse('${httpUrl}get_group_chat_room_user/$groupChatRoomId/${currentUser!.uid}');
+    var uri = Uri.parse(
+        '${httpUrl}get_group_chat_room_user/$groupChatRoomId/${currentUser!.uid}');
 
     // GETリクエストを送信
     var response = await http.get(uri);
@@ -286,356 +293,379 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          actions: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () async {
-                    //グループチャット削除ページへ遷移
-                    await getGroupChatRoomList();
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (context) {
-                            return GroupChatRoomDeletePage(groupChatRoomList: groupChatRoomList);
-                          }
-                      ),
-                    );
-                  }
+      child: Theme(
+        data: ThemeData(
+          useMaterial3: true, // Material 3 を有効化
+          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.orange),
+        ),
+        child: Scaffold(
+          appBar: AppBar(
+            actions: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () async {
+                      //グループチャット削除ページへ遷移
+                      await getGroupChatRoomList();
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(builder: (context) {
+                          return GroupChatRoomDeletePage(
+                              groupChatRoomList: groupChatRoomList);
+                        }),
+                      );
+                    }),
               ),
+            ],
+            backgroundColor: Colors.orange[300],
+            title: const DoorStatusAppbar(),
+            bottom: const TabBar(
+              tabs: <Tab>[
+                Tab(
+                  text: '個人',
+                ),
+                Tab(
+                  text: '参加中',
+                ),
+                Tab(
+                  text: '未参加',
+                ),
+              ],
             ),
-          ],
-          backgroundColor: Colors.orange,
-          iconTheme: const IconThemeData(
-            color: Colors.white,
           ),
-          centerTitle: false,
-          elevation: 0.0,
-          title: const DoorStatusAppbar(),
-          bottom: const TabBar(
-            tabs: <Tab>[
-              Tab(text: '個人',),
-              Tab(text: '参加中',),
-              Tab(text: '未参加',),
+          drawer: const UserDrawer(),
+          body: TabBarView(
+            children: [
+              userData.isNotEmpty
+                  ? Scrollbar(
+                      child: ListView.builder(
+                        itemCount: userData.length,
+                        shrinkWrap: true,
+                        itemBuilder: (context, index) {
+                          return GestureDetector(
+                            onTap: () async {
+                              //個人チャットルーム遷移
+                              await createOrGetPrivateChatRoom(
+                                  userData[index].id);
+                              await updateUnreadPrivateMessage(
+                                  privateChatroomId, userData[index].id);
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(builder: (context) {
+                                  return PrivateChatPage(
+                                    privateChatroomId: privateChatroomId,
+                                    userData: UserData(
+                                        id: userData[index].id,
+                                        email: userData[index].email,
+                                        group: userData[index].group,
+                                        grade: userData[index].grade,
+                                        name: userData[index].name,
+                                        status: userData[index].status,
+                                        imageURL: userData[index].imageURL,
+                                        imageName: userData[index].imageName,
+                                        location: userData[index].location,
+                                        flag: userData[index].flag),
+                                    myData: myData!,
+                                  );
+                                }),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 10),
+                              child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: Colors.grey,
+                                    radius: 50,
+                                    backgroundImage:
+                                        userData[index].imageURL != ''
+                                            ? Image.network(
+                                                userData[index].imageURL,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (c, o, s) {
+                                                  return const Icon(
+                                                    Icons.error,
+                                                    color: Colors.red,
+                                                  );
+                                                },
+                                              ).image
+                                            : const AssetImage(
+                                                'assets/images/default.png'),
+                                  ),
+                                  title: Text(userData[index].name),
+                                  subtitle: userData[index].group == 'Network班'
+                                      ? Text(
+                                          'Net班　${userData[index].grade}　${userData[index].status}')
+                                      : Text(
+                                          '${userData[index].group}　${userData[index].grade}　${userData[index].status}'),
+                                  trailing: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      userData[index].updatedAt != null
+                                          ? Builder(
+                                              builder: (context) {
+                                                DateTime updated =
+                                                    userData[index].updatedAt!;
+                                                DateTime now = DateTime.now();
+
+                                                // 日付を比較するために、時刻情報を削除
+                                                DateTime updatedDate = DateTime(
+                                                    updated.year,
+                                                    updated.month,
+                                                    updated.day);
+                                                DateTime nowDate = DateTime(
+                                                    now.year,
+                                                    now.month,
+                                                    now.day);
+
+                                                String timeText;
+                                                int dayDifference = nowDate
+                                                    .difference(updatedDate)
+                                                    .inDays;
+
+                                                if (dayDifference == 0) {
+                                                  // 今日
+                                                  timeText = DateFormat.Hm('ja')
+                                                      .format(updated);
+                                                } else if (dayDifference == 1) {
+                                                  // 昨日
+                                                  timeText = '昨日';
+                                                } else if (dayDifference == 2) {
+                                                  // 一昨日
+                                                  timeText = '一昨日';
+                                                } else if (dayDifference <= 6) {
+                                                  // 1週間以内
+                                                  timeText =
+                                                      '${DateFormat.E('ja').format(updated)}曜日';
+                                                } else {
+                                                  // それ以前
+                                                  timeText =
+                                                      DateFormat.yMd('ja')
+                                                          .format(updated);
+                                                }
+
+                                                return Text(timeText);
+                                              },
+                                            )
+                                          : Text('チャットなし',
+                                              style: TextStyle(
+                                                  color: Colors.grey[600])),
+                                      if (userData[index].unreadCount > 0)
+                                        Container(
+                                          margin: const EdgeInsets.only(top: 4),
+                                          width: 24,
+                                          height: 24,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.red,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              '${userData[index].unreadCount}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  )),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  : Center(
+                      child: CircularProgressIndicator(
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+              groupChatData.isNotEmpty
+                  ? Scrollbar(
+                      child: ListView.builder(
+                        itemCount: groupChatData.length,
+                        shrinkWrap: true,
+                        itemBuilder: (context, index) {
+                          return GestureDetector(
+                            onTap: () async {
+                              //グループチャットルーム遷移
+                              await getGroupChatUsers(groupChatData[index].id);
+                              await getGroupChatUserMyData(
+                                  groupChatData[index].id);
+                              await updateUnreadGroupMessage(
+                                  groupChatData[index].id, myData!.id);
+                              if (groupMyData != null) {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (context) {
+                                    return GroupChatPage(
+                                        groupChatRoomData: groupChatData[index],
+                                        myData: groupMyData!,
+                                        groupUsers: groupChatUsers);
+                                  }),
+                                );
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 10),
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundColor: Colors.grey,
+                                  radius: 50,
+                                  backgroundImage: groupChatData[index]
+                                              .imageURL !=
+                                          ''
+                                      ? Image.network(
+                                          groupChatData[index].imageURL,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (c, o, s) {
+                                            return const Icon(
+                                              Icons.error,
+                                              color: Colors.red,
+                                            );
+                                          },
+                                        ).image
+                                      : const AssetImage(
+                                          'assets/images/group_default.jpg'),
+                                ),
+                                title: Text(groupChatData[index].name),
+                                trailing: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Builder(
+                                      builder: (context) {
+                                        DateTime updated =
+                                            groupChatData[index].updatedAt;
+                                        DateTime now = DateTime.now();
+
+                                        // 日付を比較するために、時刻情報を削除
+                                        DateTime updatedDate = DateTime(
+                                            updated.year,
+                                            updated.month,
+                                            updated.day);
+                                        DateTime nowDate = DateTime(
+                                            now.year, now.month, now.day);
+
+                                        String timeText;
+                                        int dayDifference = nowDate
+                                            .difference(updatedDate)
+                                            .inDays;
+
+                                        if (dayDifference == 0) {
+                                          // 今日
+                                          timeText = DateFormat.Hm('ja')
+                                              .format(updated);
+                                        } else if (dayDifference == 1) {
+                                          // 昨日
+                                          timeText = '昨日';
+                                        } else if (dayDifference == 2) {
+                                          // 一昨日
+                                          timeText = '一昨日';
+                                        } else if (dayDifference <= 6) {
+                                          // 1週間以内
+                                          timeText =
+                                              '${DateFormat.E('ja').format(updated)}曜日';
+                                        } else {
+                                          // それ以前
+                                          timeText = DateFormat.yMd('ja')
+                                              .format(updated);
+                                        }
+
+                                        return Text(timeText);
+                                      },
+                                    ),
+                                    if (groupChatData[index].unreadCount > 0)
+                                      Container(
+                                        margin: const EdgeInsets.only(top: 4),
+                                        width: 24,
+                                        height: 24,
+                                        decoration: const BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            '${groupChatData[index].unreadCount}',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  : Center(
+                      child: CircularProgressIndicator(
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+              notGroupChatData.isNotEmpty
+                  ? Scrollbar(
+                      child: ListView.builder(
+                        itemCount: notGroupChatData.length,
+                        shrinkWrap: true,
+                        itemBuilder: (context, index) {
+                          return GestureDetector(
+                            onTap: () async {
+                              //グループチャットルーム遷移
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 10),
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundColor: Colors.grey,
+                                  radius: 50,
+                                  backgroundImage: notGroupChatData[index]
+                                              .imageURL !=
+                                          ''
+                                      ? Image.network(
+                                          notGroupChatData[index].imageURL,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (c, o, s) {
+                                            return const Icon(
+                                              Icons.error,
+                                              color: Colors.red,
+                                            );
+                                          },
+                                        ).image
+                                      : const AssetImage(
+                                          'assets/images/group_default.jpg'),
+                                ),
+                                title: Text(notGroupChatData[index].name),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  : Center(
+                      child: CircularProgressIndicator(
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
             ],
           ),
-        ),
-        drawer: const UserDrawer(),
-        body: TabBarView(
-          children: [
-            userData.isNotEmpty ? Scrollbar(
-              child: ListView.builder(
-                itemCount: userData.length,
-                shrinkWrap: true,
-                itemBuilder: (context, index){
-                  return GestureDetector(
-                    onTap: () async {
-                      //個人チャットルーム遷移
-                      await createOrGetPrivateChatRoom(userData[index].id);
-                      await updateUnreadPrivateMessage(privateChatroomId, userData[index].id);
-                      await Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (context) {
-                              return PrivateChatPage(
-                                  privateChatroomId: privateChatroomId,
-                                  userData: UserData(
-                                      id: userData[index].id,
-                                      email: userData[index].email,
-                                      group: userData[index].group,
-                                      grade: userData[index].grade,
-                                      name: userData[index].name,
-                                      status: userData[index].status,
-                                      imageURL: userData[index].imageURL,
-                                      imageName: userData[index].imageName,
-                                      location: userData[index].location,
-                                      flag: userData[index].flag
-                                  ),
-                                  myData: myData!,
-                              );
-                            }
-                        ),
-                      );
-                    },
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Colors.black12),
-                        ),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.grey,
-                          radius: 50,
-                          backgroundImage: userData[index].imageURL != '' ? Image.network(
-                            userData[index].imageURL,
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, o, s) {
-                              return const Icon(
-                                Icons.error,
-                                color: Colors.red,
-                              );
-                            },
-                          ).image
-                              : const AssetImage('assets/images/default.png'),
-                        ),
-                        title: Text(userData[index].name),
-                        subtitle: userData[index].group == 'Network班' ?
-                        Text('Net班　${userData[index].grade}　${userData[index].status}')
-                        : Text('${userData[index].group}　${userData[index].grade}　${userData[index].status}'),
-                        trailing: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            userData[index].updatedAt != null
-                                ? Builder(
-                              builder: (context) {
-                                DateTime updated = userData[index].updatedAt!;
-                                DateTime now = DateTime.now();
-
-                                // 日付を比較するために、時刻情報を削除
-                                DateTime updatedDate = DateTime(updated.year, updated.month, updated.day);
-                                DateTime nowDate = DateTime(now.year, now.month, now.day);
-
-                                String timeText;
-                                int dayDifference = nowDate.difference(updatedDate).inDays;
-
-                                if (dayDifference == 0) {
-                                  // 今日
-                                  timeText = DateFormat.Hm('ja').format(updated);
-                                } else if (dayDifference == 1) {
-                                  // 昨日
-                                  timeText = '昨日';
-                                } else if (dayDifference == 2) {
-                                  // 一昨日
-                                  timeText = '一昨日';
-                                } else if (dayDifference <= 6) {
-                                  // 1週間以内
-                                  timeText = '${DateFormat.E('ja').format(updated)}曜日';
-                                } else {
-                                  // それ以前
-                                  timeText = DateFormat.yMd('ja').format(updated);
-                                }
-
-                                return Text(
-                                  timeText,
-                                  style: TextStyle(color: Colors.grey[600]),
-                                );
-                              },
-                            )
-                                : Text('チャットなし', style: TextStyle(color: Colors.grey[600])),
-                            if (userData[index].unreadCount > 0)
-                              Container(
-                                margin: const EdgeInsets.only(top: 4),
-                                width: 24,
-                                height: 24,
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '${userData[index].unreadCount}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        )
-                      ),
-                    ),
-                  );
-                },
-              ),
-            )
-            : Center(
-              child: CircularProgressIndicator(
-                color: Theme.of(context).primaryColor,
-              ),
-            ),
-            groupChatData.isNotEmpty ? Scrollbar(
-              child: ListView.builder(
-                itemCount: groupChatData.length,
-                shrinkWrap: true,
-                itemBuilder: (context, index){
-                  return GestureDetector(
-                    onTap: () async {
-                      //グループチャットルーム遷移
-                      await getGroupChatUsers(groupChatData[index].id);
-                      await getGroupChatUserMyData(groupChatData[index].id);
-                      await updateUnreadGroupMessage(groupChatData[index].id, myData!.id);
-                      if (groupMyData != null) {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (context) {
-                                return GroupChatPage(groupChatRoomData: groupChatData[index], myData: groupMyData!, groupUsers: groupChatUsers);
-                              }
-                          ),
-                        );
-                      }
-
-                    },
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Colors.black12),
-                        ),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.grey,
-                          radius: 50,
-                          backgroundImage: groupChatData[index].imageURL != '' ? Image.network(
-                            groupChatData[index].imageURL,
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, o, s) {
-                              return const Icon(
-                                Icons.error,
-                                color: Colors.red,
-                              );
-                            },
-                          ).image
-                              : const AssetImage('assets/images/group_default.jpg'),
-                        ),
-                        title: Text(groupChatData[index].name),
-                        trailing: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Builder(
-                              builder: (context) {
-                                DateTime updated = groupChatData[index].updatedAt;
-                                DateTime now = DateTime.now();
-
-                                // 日付を比較するために、時刻情報を削除
-                                DateTime updatedDate = DateTime(updated.year, updated.month, updated.day);
-                                DateTime nowDate = DateTime(now.year, now.month, now.day);
-
-                                String timeText;
-                                int dayDifference = nowDate.difference(updatedDate).inDays;
-
-                                if (dayDifference == 0) {
-                                  // 今日
-                                  timeText = DateFormat.Hm('ja').format(updated);
-                                } else if (dayDifference == 1) {
-                                  // 昨日
-                                  timeText = '昨日';
-                                } else if (dayDifference == 2) {
-                                  // 一昨日
-                                  timeText = '一昨日';
-                                } else if (dayDifference <= 6) {
-                                  // 1週間以内
-                                  timeText = '${DateFormat.E('ja').format(updated)}曜日';
-                                } else {
-                                  // それ以前
-                                  timeText = DateFormat.yMd('ja').format(updated);
-                                }
-
-                                return Text(
-                                  timeText,
-                                  style: TextStyle(color: Colors.grey[600]),
-                                );
-                              },
-                            ),
-                            if (groupChatData[index].unreadCount > 0)
-                              Container(
-                                margin: const EdgeInsets.only(top: 4),
-                                width: 24,
-                                height: 24,
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '${groupChatData[index].unreadCount}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            )
-            : Center(
-              child: CircularProgressIndicator(
-                color: Theme.of(context).primaryColor,
-              ),
-            ),
-            notGroupChatData.isNotEmpty ? Scrollbar(
-              child: ListView.builder(
-                itemCount: notGroupChatData.length,
-                shrinkWrap: true,
-                itemBuilder: (context, index){
-                  return GestureDetector(
-                    onTap: () async {
-                      //グループチャットルーム遷移
-
-                    },
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Colors.black12),
-                        ),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.grey,
-                          radius: 50,
-                          backgroundImage: notGroupChatData[index].imageURL != '' ? Image.network(
-                            notGroupChatData[index].imageURL,
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, o, s) {
-                              return const Icon(
-                                Icons.error,
-                                color: Colors.red,
-                              );
-                            },
-                          ).image
-                              : const AssetImage('assets/images/group_default.jpg'),
-                        ),
-                        title: Text(notGroupChatData[index].name),
-
-                      ),
-                    ),
-                  );
-                },
-              ),
-            )
-            : Center(
-              child: CircularProgressIndicator(
-                color: Theme.of(context).primaryColor,
-              ),
-            ),
-          ],
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: FloatingActionButton(
-          child: const Icon(Icons.add),
-          onPressed: () async {
-            //ルーム追加
-            await Navigator.of(context).push(
-              MaterialPageRoute(
-                  builder: (context) {
-                    return const AddRoomPage();
-                  }),
-            );
-          },
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+          floatingActionButton: FloatingActionButton(
+            child: const Icon(Icons.add),
+            onPressed: () async {
+              //ルーム追加
+              await Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) {
+                  return const AddRoomPage();
+                }),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -669,7 +699,8 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
   }
 
   Future updateUnreadPrivateMessage(int roomId, String userId) async {
-    var url = Uri.parse('${httpUrl}private_message_unread_update/$roomId/$userId');
+    var url =
+        Uri.parse('${httpUrl}private_message_unread_update/$roomId/$userId');
 
     // 送信するデータを作成
     Map<String, dynamic> data = {
@@ -695,7 +726,6 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       // レスポンスをログに出力（デバッグ用）
       print('Response status: ${request.statusCode}');
       print('Response body: ${request.body}');
-
     } catch (e) {
       // エラーハンドリング
       print('Error: $e');
@@ -716,8 +746,8 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       final List<dynamic> body = jsonDecode(responseBody);
 
       // 必要なデータを取得
-      groupChatUsers = body.map((dynamic json) => GroupChatUserData.fromJson(json)).toList();
-
+      groupChatUsers =
+          body.map((dynamic json) => GroupChatUserData.fromJson(json)).toList();
     } else {
       // リクエストが失敗した場合の処理
       print('リクエストが失敗しました: ${response.statusCode}');
@@ -725,7 +755,8 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
   }
 
   Future updateUnreadGroupMessage(int roomId, String userId) async {
-    var url = Uri.parse('${httpUrl}group_message_unread_update/$roomId/$userId');
+    var url =
+        Uri.parse('${httpUrl}group_message_unread_update/$roomId/$userId');
 
     // 送信するデータを作成
     Map<String, dynamic> data = {
@@ -751,14 +782,9 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       // レスポンスをログに出力（デバッグ用）
       print('Response status: ${request.statusCode}');
       print('Response body: ${request.body}');
-
     } catch (e) {
       // エラーハンドリング
       print('Error: $e');
     }
   }
-
-
 }
-
-

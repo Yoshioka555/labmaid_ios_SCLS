@@ -16,14 +16,13 @@ class MyPage extends StatefulWidget {
 }
 
 class _MyPageState extends State<MyPage> {
-
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: ThemeData(
         useMaterial3: true, // Material 3 を有効化
         colorScheme: ColorScheme.fromSwatch(
-            primarySwatch: Colors.green), //イベントページのテーマカラーを設定（purple）
+            primarySwatch: Colors.yellow), //イベントページのテーマカラーを設定（purple）
       ),
       child: ChangeNotifierProvider<MyModel>(
         create: (_) => MyModel()..fetchMyModel(),
@@ -57,10 +56,7 @@ class _MyPageState extends State<MyPage> {
                 ),
               ),
             ],
-            backgroundColor: Colors.green[300],
-            iconTheme: const IconThemeData(
-              color: Colors.white,
-            ),
+            backgroundColor: Colors.yellow[300],
             centerTitle: false,
             elevation: 0.0,
             title: const DoorStatusAppbar(),
@@ -69,154 +65,157 @@ class _MyPageState extends State<MyPage> {
           body: Consumer<MyModel>(builder: (context, model, child) {
             return model.myData != null
                 ? Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: FittedBox(
-                            child: CircleAvatar(
-                              backgroundColor: Colors.grey,
-                              radius: 50,
-                              backgroundImage: model.myData!.imageURL != ''
-                                  ? Image.network(
-                                model.myData!.imageURL,
-                                fit: BoxFit.cover,
-                                errorBuilder: (c, o, s) {
-                                  return const Icon(
-                                    Icons.error,
-                                    color: Colors.red,
-                                  );
-                                },
-                              ).image
-                                  : const AssetImage(
-                                  'assets/images/default.png'),
-                            ),
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FittedBox(
-                              child: Text(model.myData!.name
-                                //'吉岡', // ダミーユーザ名
-                              ),
-                            ),
-                            const SizedBox(
-                              height: 10,
-                            ),
-                            FittedBox(
-                              child: Text(model.myData!.email
-                                //'yoshioka782@outlook.jp', // ダミーEmail
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.25,
-                          height: 100,
-                          child: Column(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              Expanded(
-                                child: Container(
-                                  margin: const EdgeInsets.all(5),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.only(
-                                      topLeft: Radius.circular(20),
-                                      topRight: Radius.circular(20),
-                                      bottomLeft: Radius.circular(20),
-                                      bottomRight: Radius.circular(20),
-                                    ),
-                                    color: groupColor(model.myData!.group),
-                                  ),
-                                  child: Text(
-                                    model.myData!.group,
-                                    //'M1',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Container(
-                                  margin: const EdgeInsets.all(5),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.only(
-                                      topLeft: Radius.circular(20),
-                                      topRight: Radius.circular(20),
-                                      bottomLeft: Radius.circular(20),
-                                      bottomRight: Radius.circular(20),
-                                    ),
-                                    color: gradeColor(model.myData!.grade),
-                                  ),
-                                  child: Text(
-                                    model.myData!.grade,
-                                    //'Web',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                    ),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: FittedBox(
+                                  child: CircleAvatar(
+                                    backgroundColor: Colors.grey,
+                                    radius: 50,
+                                    backgroundImage:
+                                        model.myData!.imageURL != ''
+                                            ? Image.network(
+                                                model.myData!.imageURL,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (c, o, s) {
+                                                  return const Icon(
+                                                    Icons.error,
+                                                    color: Colors.red,
+                                                  );
+                                                },
+                                              ).image
+                                            : const AssetImage(
+                                                'assets/images/default.png'),
                                   ),
                                 ),
                               ),
-                              Expanded(
-                                child: Container(
-                                  margin: const EdgeInsets.all(5),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.only(
-                                      topLeft: Radius.circular(20),
-                                      topRight: Radius.circular(20),
-                                      bottomLeft: Radius.circular(20),
-                                      bottomRight: Radius.circular(20),
-                                    ),
-                                    color:
-                                    statusColor(model.myData!.status),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  FittedBox(
+                                    child: Text(model.myData!.name
+                                        //'吉岡', // ダミーユーザ名
+                                        ),
                                   ),
-                                  child: Text(
-                                    model.myData!.status,
-                                    //'出席',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                    ),
+                                  const SizedBox(
+                                    height: 10,
                                   ),
-                                ),
+                                  FittedBox(
+                                    child: Text(model.myData!.email
+                                        //'yoshioka782@outlook.jp', // ダミーEmail
+                                        ),
+                                  ),
+                                ],
                               ),
+                              SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.25,
+                                height: 100,
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        margin: const EdgeInsets.all(5),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          borderRadius: const BorderRadius.only(
+                                            topLeft: Radius.circular(20),
+                                            topRight: Radius.circular(20),
+                                            bottomLeft: Radius.circular(20),
+                                            bottomRight: Radius.circular(20),
+                                          ),
+                                          color:
+                                              groupColor(model.myData!.group),
+                                        ),
+                                        child: Text(
+                                          model.myData!.group,
+                                          //'M1',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        margin: const EdgeInsets.all(5),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          borderRadius: const BorderRadius.only(
+                                            topLeft: Radius.circular(20),
+                                            topRight: Radius.circular(20),
+                                            bottomLeft: Radius.circular(20),
+                                            bottomRight: Radius.circular(20),
+                                          ),
+                                          color:
+                                              gradeColor(model.myData!.grade),
+                                        ),
+                                        child: Text(
+                                          model.myData!.grade,
+                                          //'Web',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        margin: const EdgeInsets.all(5),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          borderRadius: const BorderRadius.only(
+                                            topLeft: Radius.circular(20),
+                                            topRight: Radius.circular(20),
+                                            bottomLeft: Radius.circular(20),
+                                            bottomRight: Radius.circular(20),
+                                          ),
+                                          color:
+                                              statusColor(model.myData!.status),
+                                        ),
+                                        child: Text(
+                                          model.myData!.status,
+                                          //'出席',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
                             ],
                           ),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
+                        ),
+                      ),
 
-                // B4 の場合はすべて表示、それ以外は担当学生の報告のみ表示
-                if (model.myData!.grade == 'B4') ...[
-                  Expanded(child: ReportPage()),
-                  SendReportPage(),
-                ] else ...[
-                  Expanded(child: ReportPage()),
-                ],
-              ],
-            )
+                      // B4 の場合はすべて表示、それ以外は担当学生の報告のみ表示
+                      if (model.myData!.grade == 'B4') ...[
+                        Expanded(child: ReportPage()),
+                        SendReportPage(),
+                      ] else ...[
+                        Expanded(child: ReportPage()),
+                      ],
+                    ],
+                  )
                 : const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation(Colors.green),
-              ),
-            );
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation(Colors.green),
+                    ),
+                  );
           }),
         ),
       ),

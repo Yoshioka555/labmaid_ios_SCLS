@@ -21,80 +21,82 @@ class MemoListPage extends StatelessWidget {
 
     return ChangeNotifierProvider<MemoListModel>(
       create: (_) => MemoListModel()..fetchMemoList(),
-      child: Scaffold(
-        appBar: AppBar(
-          actions: [
-            Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: IconButton(
-                icon: const Icon(Icons.location_on),
-                onPressed: () async {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const GeoLocationIndexPage()),
-                  );
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: IconButton(
-                icon: const Icon(Icons.psychology_alt),
-                onPressed: () async {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const GeminiChatPage()),
-                  );
-                },
-              ),
-            ),
-          ],
-          backgroundColor: Colors.blue.shade800,
-          iconTheme: const IconThemeData(
-            color: Colors.white,
+      child: Theme(
+        data: ThemeData(
+          useMaterial3: true, // Material 3 を有効化
+          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue
           ),
-          centerTitle: false,
-          elevation: 0.0,
-          title: const DoorStatusAppbar(),
         ),
-        drawer: const UserDrawer(),
-        body: Consumer<MemoListModel>(builder: (context, model, child) {
-
-          // ListView(children: widgets)
-          return ListView.builder(
-            itemCount: groupColorList.length,
-            itemBuilder: (BuildContext context, int index) =>
-                _buildList(groupColorList[index], context, model),
-          );
-        }),
-
-        floatingActionButton: Consumer<MemoListModel>(builder: (context, model, child) {
-
-          return FloatingActionButton(
-            onPressed: () async {
-              final bool? added = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => AddMemoPage(myData: model.myData!),
-                  fullscreenDialog: true,
+        child: Scaffold(
+          appBar: AppBar(
+            actions: [
+              Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: IconButton(
+                  icon: const Icon(Icons.location_on),
+                  onPressed: () async {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const GeoLocationIndexPage()),
+                    );
+                  },
                 ),
-              );
+              ),
+              Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: IconButton(
+                  icon: const Icon(Icons.psychology_alt),
+                  onPressed: () async {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const GeminiChatPage()),
+                    );
+                  },
+                ),
+              ),
+            ],
+            backgroundColor: Colors.blue[300],
+            title: const DoorStatusAppbar(),
+          ),
+          drawer: const UserDrawer(),
+          body: Consumer<MemoListModel>(builder: (context, model, child) {
 
-              if (added != null && added) {
-                const snackBar = SnackBar(
-                  backgroundColor: Colors.green,
-                  content: Text('議事録を追加しました'),
+            // ListView(children: widgets)
+            return ListView.builder(
+              itemCount: groupColorList.length,
+              itemBuilder: (BuildContext context, int index) =>
+                  _buildList(groupColorList[index], context, model),
+            );
+          }),
+
+          floatingActionButton: Consumer<MemoListModel>(builder: (context, model, child) {
+
+            return FloatingActionButton(
+              onPressed: () async {
+                final bool? added = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => AddMemoPage(myData: model.myData!),
+                    fullscreenDialog: true,
+                  ),
                 );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-              }
-              model.fetchMemoList();
-            },
-            tooltip: 'Increment',
-            child: const Icon(Icons.add),
-          );
-        }
+
+                if (added != null && added) {
+                  const snackBar = SnackBar(
+                    backgroundColor: Colors.green,
+                    content: Text('議事録を追加しました'),
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                }
+                model.fetchMemoList();
+              },
+              tooltip: 'Increment',
+              child: const Icon(Icons.add),
+            );
+          }
+          ),
         ),
       ),
     );

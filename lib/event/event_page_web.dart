@@ -18,12 +18,13 @@ class EventPageWeb extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.purple[200],
-        centerTitle: false,
-        title: const DoorStatusAppbar(),
-        iconTheme: const IconThemeData(
-          color: Colors.white,
+        backgroundColor: Colors.purple[100],
+        title: const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text("Event Management"),
+            DoorStatusAppbar(),
+          ],
         ),
         actions: [
           Padding(
@@ -69,8 +70,7 @@ class EventPageWeb extends StatelessWidget {
                 children: [
                   Expanded(child: AttendanceManagementPageWeb()),
                 ],
-              )
-          ),
+              )),
         ],
       ),
     );

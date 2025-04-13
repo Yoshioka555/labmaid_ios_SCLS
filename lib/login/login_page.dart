@@ -22,7 +22,7 @@ class LoginPage extends StatelessWidget {
         child: Theme(
           data: ThemeData(
             useMaterial3: true, // Material 3 を有効化
-            colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.red),
+            colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue),
           ),
           child: Scaffold(
             body: Consumer<LoginModel>(builder: (context, model, child) {

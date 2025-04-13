@@ -18,13 +18,14 @@ class AttendancePageWeb extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.pink.shade200,
-        iconTheme: const IconThemeData(
-          color: Colors.white,
+        backgroundColor: Colors.green[100],
+        title: const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Attendance Management'),
+            DoorStatusAppbar(),
+          ],
         ),
-        centerTitle: false,
-        title: const DoorStatusAppbar(),
         //Gemini AI Page への遷移
         //仮でここに置いています
         actions: [
@@ -58,7 +59,6 @@ class AttendancePageWeb extends StatelessWidget {
       ),
       drawer: const UserDrawer(),
       body: Row(
-
         children: [
           //Web用の予定追加ページ
           SizedBox(
@@ -66,14 +66,13 @@ class AttendancePageWeb extends StatelessWidget {
             child: const AttendanceHomePageWeb(),
           ),
           SizedBox(
-            width: MediaQuery.of(context).size.width * 0.3,
+              width: MediaQuery.of(context).size.width * 0.3,
               height: MediaQuery.of(context).size.height * 1.0,
-            child: const Column(
-              children: [
-                Expanded(child: AttendanceManagementPageWeb()),
-              ],
-            )
-          ),
+              child: const Column(
+                children: [
+                  Expanded(child: AttendanceManagementPageWeb()),
+                ],
+              )),
         ],
       ),
     );

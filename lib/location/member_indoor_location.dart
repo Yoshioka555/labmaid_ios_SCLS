@@ -84,7 +84,7 @@ class _MemberLocationState extends State<MemberLocation> {
         iconTheme: const IconThemeData(
           color: Colors.white,
         ),
-        backgroundColor: Colors.teal,
+        backgroundColor: Colors.teal[300],
         centerTitle: false,
         elevation: 0.0,
         title: const DoorStatusAppbar(),

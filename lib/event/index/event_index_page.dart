@@ -332,8 +332,8 @@ class _EventIndexPageState extends State<EventIndexPage> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: Colors.white,
         appBar: AppBar(
+          backgroundColor: Colors.purple[100],
           toolbarHeight: 50.0,
           actions: [
             Padding(
@@ -363,10 +363,6 @@ class _EventIndexPageState extends State<EventIndexPage> {
               ),
             ),
           ],
-          backgroundColor: Colors.purple[200],
-          iconTheme: const IconThemeData(
-            color: Colors.white,
-          ),
           centerTitle: true,
           elevation: 0.0,
           title: const DoorStatusAppbar(),

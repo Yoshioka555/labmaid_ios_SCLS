@@ -53,8 +53,8 @@ class _FooterState extends State<Footer> {
 
   //アイコンや文字列のカラー
   final List<Color?> _footerItemColor = [
-    Colors.purple[200],
-    Colors.pink.shade200,
+    Colors.purple[300],
+    Colors.green[300],
     Colors.orange,
     Colors.blue.shade800,
     Colors.teal,

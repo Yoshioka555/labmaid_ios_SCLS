@@ -12,11 +12,17 @@ class AttendancePageTop extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return const ResponsiveWidget(
-      //従来通りのUI
-      mobileWidget: AttendanceHomePage(),
-      //Web用のUI
-      webWidget: AttendancePageWeb(),
+    return Theme(
+      data: ThemeData(
+        useMaterial3: true, // Material 3 を有効化
+        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.green),
+      ),
+      child: const ResponsiveWidget(
+        //従来通りのUI
+        mobileWidget: AttendanceHomePage(),
+        //Web用のUI
+        webWidget: AttendancePageWeb(),
+      ),
     );
   }
 }

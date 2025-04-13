@@ -65,8 +65,7 @@ class _DoorStatusAppbarState extends State<DoorStatusAppbar> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 250, // 画面の幅に合わせる
-      height: kToolbarHeight,
+      height: 30,
       child: FittedBox(
         fit: BoxFit.contain,
         child: StreamBuilder(

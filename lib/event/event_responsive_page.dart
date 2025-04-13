@@ -12,11 +12,17 @@ class EventPageTop extends StatelessWidget {
   const EventPageTop({super.key});
   @override
   Widget build(BuildContext context) {
-    return const ResponsiveWidget(
-      //従来通りのUI
-      mobileWidget: EventIndexPage(),
-      //Web用のUI
-      webWidget: EventPageWeb(),
+    return Theme(
+      data: ThemeData(
+        useMaterial3: true, // Material 3 を有効化
+        colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.purple),
+      ),
+      child: const ResponsiveWidget(
+        //従来通りのUI
+        mobileWidget: EventIndexPage(),
+        //Web用のUI
+        webWidget: EventPageWeb(),
+      ),
     );
   }
 }

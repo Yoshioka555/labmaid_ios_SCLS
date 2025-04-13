@@ -35,8 +35,9 @@ class _AttendanceHomePageState extends State<AttendanceHomePage> {
     return DefaultTabController(
       length: 4,
       child: Scaffold(
-        backgroundColor: Colors.white,
         appBar: AppBar(
+          backgroundColor: Colors.green[100],
+          toolbarHeight: 50.0,
           actions: [
             Padding(
               padding: const EdgeInsets.all(4.0),
@@ -65,10 +66,6 @@ class _AttendanceHomePageState extends State<AttendanceHomePage> {
               ),
             ),
           ],
-          iconTheme: const IconThemeData(
-            color: Colors.white,
-          ),
-          backgroundColor: Colors.pink.shade200,
           centerTitle: true,
           elevation: 0.0,
           title: const DoorStatusAppbar(),

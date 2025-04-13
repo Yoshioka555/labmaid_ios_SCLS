@@ -16,7 +16,7 @@ class ResetPasswordPage extends StatelessWidget {
       child: Theme(
         data: ThemeData(
           useMaterial3: true, // Material 3 を有効化
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.red),
+          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue),
         ),
         child: Scaffold(
           //appBar: AppBar(title: Text('パスワードリセット'),),
