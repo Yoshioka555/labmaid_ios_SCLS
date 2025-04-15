@@ -548,9 +548,8 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        elevation: 0,
         title: Text(widget.userData.name),
-        backgroundColor: Colors.orange,
+        backgroundColor: Colors.red[200],
         actions: [
           IconButton(
             onPressed: () async {
@@ -562,14 +561,12 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                     }
                 ),
               );
-
-
             },
             icon: const Icon(Icons.info),
           ),
         ],
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_ios),
           onPressed: () async {
             await Navigator.of(context).pushReplacement(
               MaterialPageRoute(

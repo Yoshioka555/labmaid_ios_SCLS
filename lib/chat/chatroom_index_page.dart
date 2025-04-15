@@ -296,7 +296,7 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
       child: Theme(
         data: ThemeData(
           useMaterial3: true, // Material 3 を有効化
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.orange),
+          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.red),
         ),
         child: Scaffold(
           appBar: AppBar(
@@ -317,7 +317,7 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
                     }),
               ),
             ],
-            backgroundColor: Colors.orange[300],
+            backgroundColor: Colors.red[200],
             title: const DoorStatusAppbar(),
             bottom: const TabBar(
               tabs: <Tab>[
@@ -660,9 +660,12 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
             onPressed: () async {
               //ルーム追加
               await Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) {
-                  return const AddRoomPage();
-                }),
+                MaterialPageRoute(
+                  builder: (context) {
+                    return const AddRoomPage();
+                  },
+                  fullscreenDialog: true,
+                ),
               );
             },
           ),

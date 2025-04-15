@@ -17,11 +17,11 @@ import '../../save_export/save_image.dart';
 import '../pdf_viewer.dart';
 import 'group_chat_message_list.dart';
 
-
 class GroupChatPage extends StatefulWidget {
   final GroupChatRoomData groupChatRoomData;
   final GroupChatUserData myData;
   final List<GroupChatUserData> groupUsers;
+
   const GroupChatPage({
     Key? key,
     required this.groupChatRoomData,
@@ -63,8 +63,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
       final List<dynamic> body = jsonDecode(responseBody);
 
       // 必要なデータを取得
-      groupChatUsers = body.map((dynamic json) => GroupChatUserData.fromJson(json)).toList();
-
+      groupChatUsers =
+          body.map((dynamic json) => GroupChatUserData.fromJson(json)).toList();
     } else {
       // リクエストが失敗した場合の処理
       print('リクエストが失敗しました: ${response.statusCode}');
@@ -82,7 +82,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
       }
 
       // POSTリクエストを送信するエンドポイントのURL
-      var uri = Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}');
+      var uri =
+          Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}');
       final request = http.MultipartRequest('POST', uri);
 
       Map<String, String> headers = {"Content-type": "multipart/form-data"};
@@ -110,7 +111,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
       if (response.statusCode == 200) {
         _scrollToBottom();
         final responseData = jsonDecode(response.body); // レスポンスを JSON としてパース
-        final GroupWebsocketMessageData fetchedMessage = GroupWebsocketMessageData.fromJson(responseData);
+        final GroupWebsocketMessageData fetchedMessage =
+            GroupWebsocketMessageData.fromJson(responseData);
 
         final id = responseData['id'] as int;
         await _createUnreadMessages(id, sentAt);
@@ -145,7 +147,6 @@ class _GroupChatPageState extends State<GroupChatPage> {
         'file_name': message.fileName,
         'file_url': message.fileURL,
       }),
-
     );
 
     if (response.statusCode == 200) {
@@ -162,7 +163,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
     DateTime sentAt = DateTime.now();
     try {
       // ファイルを選択
-      FilePickerResult? result = await FilePicker.platform.pickFiles(withData: true);
+      FilePickerResult? result =
+          await FilePicker.platform.pickFiles(withData: true);
       if (result == null || result.files.isEmpty) {
         return false; // ファイルが選択されていない場合
       }
@@ -174,13 +176,15 @@ class _GroupChatPageState extends State<GroupChatPage> {
       }
 
       // POSTリクエストを送信するエンドポイントのURL
-      var uri = Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}');
+      var uri =
+          Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}');
 
       final request = http.MultipartRequest('POST', uri);
 
       Map<String, String> headers = {"Content-type": "multipart/form-data"};
 
-      final filePost = http.MultipartFile.fromBytes('file', file.bytes!, filename: file.name);
+      final filePost = http.MultipartFile.fromBytes('file', file.bytes!,
+          filename: file.name);
       request.files.add(filePost);
       request.headers.addAll(headers);
 
@@ -198,7 +202,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
       if (response.statusCode == 200) {
         _scrollToBottom();
         final responseData = jsonDecode(response.body); // レスポンスを JSON としてパース
-        final GroupWebsocketMessageData fetchedMessage = GroupWebsocketMessageData.fromJson(responseData);
+        final GroupWebsocketMessageData fetchedMessage =
+            GroupWebsocketMessageData.fromJson(responseData);
 
         final id = responseData['id'] as int;
         await _createUnreadMessages(id, sentAt);
@@ -241,7 +246,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
   }
 
   void _onScroll() async {
-    final scrollValue = _scrollController.offset / _scrollController.position.maxScrollExtent;
+    final scrollValue =
+        _scrollController.offset / _scrollController.position.maxScrollExtent;
     if (scrollValue > _scrollValueThreshold) {
       await _fetchMoreMessageHistory();
     }
@@ -253,18 +259,17 @@ class _GroupChatPageState extends State<GroupChatPage> {
       _isLoading = true; // ローディング状態に設定
     });
 
-
     try {
       final response = await http.get(
-        Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}/?page=1'),
+        Uri.parse(
+            '${httpUrl}group_messages/${widget.groupChatRoomData.id}/?page=1'),
       );
-
 
       if (response.statusCode == 200) {
         var responseBody = utf8.decode(response.bodyBytes);
         final List<dynamic> body = jsonDecode(responseBody);
-        final List<GroupMessageData> fetchedMessages = body.map((message) => GroupMessageData.fromJson(message)).toList();
-
+        final List<GroupMessageData> fetchedMessages =
+            body.map((message) => GroupMessageData.fromJson(message)).toList();
 
         setState(() {
           _messages.addAll(fetchedMessages); // 初期データを設定
@@ -283,26 +288,23 @@ class _GroupChatPageState extends State<GroupChatPage> {
     }
   }
 
-
   Future<void> _fetchMoreMessageHistory() async {
     if (_isLoading || !_hasMore) return; // 読み込み中またはデータがもうない場合は処理を中断
     setState(() {
       _isLoading = true; // ローディング状態に設定
     });
 
-
     try {
       final response = await http.get(
-        Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}/?page=$_page'),
+        Uri.parse(
+            '${httpUrl}group_messages/${widget.groupChatRoomData.id}/?page=$_page'),
       );
-
 
       if (response.statusCode == 200) {
         var responseBody = utf8.decode(response.bodyBytes);
         final List<dynamic> body = jsonDecode(responseBody);
         final List<GroupMessageData> fetchedMessages =
-        body.map((message) => GroupMessageData.fromJson(message)).toList();
-
+            body.map((message) => GroupMessageData.fromJson(message)).toList();
 
         setState(() {
           _messages.addAll(fetchedMessages); // 取得したメッセージをリストに追加
@@ -323,15 +325,18 @@ class _GroupChatPageState extends State<GroupChatPage> {
 
   void _connectWebSocket() {
     _channel = WebSocketChannel.connect(
-      Uri.parse('${wsUrl}ws_group_message/${widget.groupChatRoomData.id}/${widget.myData.id}'),
+      Uri.parse(
+          '${wsUrl}ws_group_message/${widget.groupChatRoomData.id}/${widget.myData.id}'),
     );
     _channel.stream.listen((message) async {
       final decodedMessage = json.decode(message);
       if (decodedMessage['type'] == 'broadcast') {
-        final newMessage = GroupMessageData.fromJson(json.decode(decodedMessage['message']));
+        final newMessage =
+            GroupMessageData.fromJson(json.decode(decodedMessage['message']));
         if (newMessage.userId != widget.myData.id) {
           //Postリクエストを送信するエンドポイントのURL
-          var uri = Uri.parse('${httpUrl}group_message_unread_update_websocket/${widget.groupChatRoomData.id}/${newMessage.id}/${widget.myData.id}');
+          var uri = Uri.parse(
+              '${httpUrl}group_message_unread_update_websocket/${widget.groupChatRoomData.id}/${newMessage.id}/${widget.myData.id}');
 
           final response = await http.post(
             uri,
@@ -345,13 +350,10 @@ class _GroupChatPageState extends State<GroupChatPage> {
             }),
           );
 
-
           if (response.statusCode == 200) {
             // POSTリクエストが成功した場合
             final responseData = jsonDecode(response.body);
             print('Response data: $responseData');
-
-
           } else {
             // POSTリクエストが失敗した場合
             print('Request failed with status: ${response.statusCode}');
@@ -361,7 +363,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
           _messages.insert(0, newMessage); // 先頭に newMessage を追加
           // スクロール位置が最下部付近の場合のみ自動スクロール
           if (_scrollController.hasClients &&
-              _scrollController.position.pixels <= 50) { // 50はスクロール位置の閾値
+              _scrollController.position.pixels <= 50) {
+            // 50はスクロール位置の閾値
             _scrollToBottom();
           }
         });
@@ -370,7 +373,6 @@ class _GroupChatPageState extends State<GroupChatPage> {
         final dynamic messageData = decodedMessage['message'];
         List<dynamic> updates;
 
-
         if (messageData is String) {
           // 文字列の場合は JSON デコード
           updates = json.decode(messageData) as List<dynamic>;
@@ -378,9 +380,9 @@ class _GroupChatPageState extends State<GroupChatPage> {
           // 既に List の場合
           updates = messageData;
         } else {
-          throw FormatException('Invalid message format: ${messageData.runtimeType}');
+          throw FormatException(
+              'Invalid message format: ${messageData.runtimeType}');
         }
-
 
         for (var update in updates) {
           if (update is Map<String, dynamic>) {
@@ -392,13 +394,13 @@ class _GroupChatPageState extends State<GroupChatPage> {
               // 一致するメッセージを検索
               int index = _messages.indexWhere((msg) => msg.id == id);
 
-
               if (index != -1) {
                 // 一致するメッセージのisReadを更新
                 setState(() {
                   _messages[index].unreadCount--;
                 });
-                print('Message with ID $id updated to isRead: ${_messages[index].unreadCount}');
+                print(
+                    'Message with ID $id updated to isRead: ${_messages[index].unreadCount}');
               } else {
                 print('Message with ID $id not found in _messages');
               }
@@ -419,11 +421,11 @@ class _GroupChatPageState extends State<GroupChatPage> {
           setState(() {
             _messages[index].unreadCount--;
           });
-          print('Message ID $messageId updated to isRead: ${_messages[index].unreadCount}');
+          print(
+              'Message ID $messageId updated to isRead: ${_messages[index].unreadCount}');
         } else {
           print('Message ID $messageId not found in the message list.');
         }
-
       }
     });
   }
@@ -432,19 +434,16 @@ class _GroupChatPageState extends State<GroupChatPage> {
     DateTime sentAt = DateTime.now();
     if (_messageController.text.isNotEmpty) {
       //Postリクエストを送信するエンドポイントのURL
-      var uri = Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}');
-
+      var uri =
+          Uri.parse('${httpUrl}group_messages/${widget.groupChatRoomData.id}');
 
       final request = http.MultipartRequest('POST', uri);
 
-
       Map<String, String> headers = {"Content-type": "multipart/form-data"};
-
 
       final file = http.MultipartFile.fromBytes('file', [], filename: '');
       request.files.add(file);
       request.headers.addAll(headers);
-
 
       request.fields.addAll({
         'user_id': widget.myData.id,
@@ -455,21 +454,20 @@ class _GroupChatPageState extends State<GroupChatPage> {
 
       final stream = await request.send();
 
-      return await http.Response.fromStream(stream).then(
-              (response) async {
-            if (response.statusCode == 200) {
-              _scrollToBottom();
-              final responseData = jsonDecode(response.body); // レスポンスを JSON としてパース
-              final GroupWebsocketMessageData fetchedMessage = GroupWebsocketMessageData.fromJson(responseData);
+      return await http.Response.fromStream(stream).then((response) async {
+        if (response.statusCode == 200) {
+          _scrollToBottom();
+          final responseData = jsonDecode(response.body); // レスポンスを JSON としてパース
+          final GroupWebsocketMessageData fetchedMessage =
+              GroupWebsocketMessageData.fromJson(responseData);
 
-              final id = responseData['id'] as int;
-              await _createUnreadMessages(id, sentAt);
-              await _websocketMessage(fetchedMessage);
-            }
-            else {
-              return Future.error(response);
-            }
-          });
+          final id = responseData['id'] as int;
+          await _createUnreadMessages(id, sentAt);
+          await _websocketMessage(fetchedMessage);
+        } else {
+          return Future.error(response);
+        }
+      });
     }
   }
 
@@ -486,7 +484,6 @@ class _GroupChatPageState extends State<GroupChatPage> {
         'user_id': widget.myData.id,
         'updated_at': update.toIso8601String(),
       }),
-
     );
 
     if (response.statusCode == 200) {
@@ -510,8 +507,10 @@ class _GroupChatPageState extends State<GroupChatPage> {
               // 画像表示 (サイズ統一: 300x300)
               Center(
                 child: Container(
-                  width: 300, // 固定サイズ
-                  height: 300, // 固定サイズ
+                  width: 300,
+                  // 固定サイズ
+                  height: 300,
+                  // 固定サイズ
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -586,39 +585,32 @@ class _GroupChatPageState extends State<GroupChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        iconTheme: const IconThemeData(
-          color: Colors.white,
-        ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Colors.red[200],
         centerTitle: true,
-        elevation: 0.0,
-        title: Text(widget.groupChatRoomData.name,
-          style: const TextStyle(color: Colors.white),
-        ),
+        title: Text(widget.groupChatRoomData.name),
         actions: [
           IconButton(
             onPressed: () async {
               await getGroupChatUsers(widget.groupChatRoomData.id);
               await Navigator.of(context).push(
-                MaterialPageRoute(
-                    builder: (context) {
-                      return GroupChatRoomInfo(groupChatRoomData: widget.groupChatRoomData, groupChatUsers: groupChatUsers, myData: widget.myData);
-                    }
-                ),
+                MaterialPageRoute(builder: (context) {
+                  return GroupChatRoomInfo(
+                      groupChatRoomData: widget.groupChatRoomData,
+                      groupChatUsers: groupChatUsers,
+                      myData: widget.myData);
+                }),
               );
             },
             icon: const Icon(Icons.info),
           ),
         ],
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_ios),
           onPressed: () async {
             await Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                  builder: (context) {
-                    return const Footer(pageNumber: 2);
-                  }
-              ),
+              MaterialPageRoute(builder: (context) {
+                return const Footer(pageNumber: 2);
+              }),
             );
           },
         ),
@@ -640,18 +632,20 @@ class _GroupChatPageState extends State<GroupChatPage> {
                   cacheExtent: 1000,
                   itemBuilder: (context, index) {
                     if (index < _messages.length) {
-                      final userData = widget.groupUsers.firstWhere((user) => user.id == _messages[index].userId);
+                      final userData = widget.groupUsers.firstWhere(
+                          (user) => user.id == _messages[index].userId);
                       return GroupMessageListItem(
                         message: _messages[index],
-                        isMyMessage: _messages[index].userId == widget.myData.id,
+                        isMyMessage:
+                            _messages[index].userId == widget.myData.id,
                         myData: widget.myData,
                         userData: userData,
                         groupMemberLength: widget.groupUsers.length - 1,
                         onImageTap: _showImageDialog,
                         onFileTap: (url, filename) async {
                           // 拡張子を取得
-                          String extension = filename.split('.').last.toLowerCase();
-
+                          String extension =
+                              filename.split('.').last.toLowerCase();
 
                           if (extension == 'pdf') {
                             // 拡張子がpdfの場合はPdfViewScreenへ遷移
@@ -697,7 +691,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 32),
                         child: Center(
-                          child: _hasMore ? const SizedBox()
+                          child: _hasMore
+                              ? const SizedBox()
                               : const Text('No more data to load'),
                         ),
                       );
@@ -710,7 +705,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             height: _isExpanded ? 150 : 100,
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
@@ -739,13 +735,17 @@ class _GroupChatPageState extends State<GroupChatPage> {
                               controller: _messageController,
                               focusNode: _focusNode,
                               minLines: 1,
-                              maxLines: _isExpanded ? 5 : null, // maxLinesをnullにすると無制限
-                              keyboardType: TextInputType.multiline, // 複数行入力を許可
-                              textInputAction: TextInputAction.newline, // 改行を有効化
+                              maxLines: _isExpanded ? 5 : null,
+                              // maxLinesをnullにすると無制限
+                              keyboardType: TextInputType.multiline,
+                              // 複数行入力を許可
+                              textInputAction: TextInputAction.newline,
+                              // 改行を有効化
                               decoration: const InputDecoration(
                                 hintText: 'メッセージを入力',
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 12),
                               ),
                             ),
                           ),
@@ -755,45 +755,51 @@ class _GroupChatPageState extends State<GroupChatPage> {
                                 try {
                                   final fileSent = await _getFileFromGallery();
                                   if (fileSent) {
-
                                     _messageController.clear();
                                     const snackBar = SnackBar(
                                       backgroundColor: Colors.green,
                                       content: Text('ファイルの送信をしました。'),
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(snackBar);
                                   }
                                 } catch (e) {
                                   final snackBar = SnackBar(
                                     backgroundColor: Colors.red,
                                     content: Text(e.toString()),
                                   );
-                                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(snackBar);
                                 }
                               },
-                              icon: const Icon(Icons.attach_file, color: Colors.blueGrey),
+                              icon: const Icon(Icons.attach_file,
+                                  color: Colors.blueGrey),
                             ),
                             IconButton(
                               onPressed: () async {
                                 try {
-                                  final imageSent = await _getImageFromGallery();
+                                  final imageSent =
+                                      await _getImageFromGallery();
                                   if (imageSent) {
                                     _messageController.clear();
                                     const snackBar = SnackBar(
                                       backgroundColor: Colors.green,
                                       content: Text('画像の送信をしました。'),
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(snackBar);
                                   }
                                 } catch (e) {
                                   final snackBar = SnackBar(
                                     backgroundColor: Colors.red,
                                     content: Text(e.toString()),
                                   );
-                                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(snackBar);
                                 }
                               },
-                              icon: const Icon(Icons.camera_alt, color: Colors.blue),
+                              icon: const Icon(Icons.camera_alt,
+                                  color: Colors.blue),
                             ),
                           ],
                         ],
@@ -808,7 +814,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
                         _messageController.clear();
                       });
                     },
-                    icon: const Icon(Icons.send,color: Colors.blue),
+                    icon: const Icon(Icons.send, color: Colors.blue),
                   ),
                 ],
               ),
@@ -848,4 +854,3 @@ class _GroupChatPageState extends State<GroupChatPage> {
     return icon;
   }
 }
-

@@ -14,7 +14,13 @@ class GroupChatRoomInfo extends StatefulWidget {
   final GroupChatRoomData groupChatRoomData;
   final List<GroupChatUserData> groupChatUsers;
   final GroupChatUserData myData;
-  const GroupChatRoomInfo({Key? key,  required this.groupChatRoomData, required this.groupChatUsers, required this.myData}) : super(key: key);
+
+  const GroupChatRoomInfo(
+      {Key? key,
+      required this.groupChatRoomData,
+      required this.groupChatUsers,
+      required this.myData})
+      : super(key: key);
 
   @override
   State<GroupChatRoomInfo> createState() => _GroupChatRoomInfoState();
@@ -37,8 +43,8 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
       final List<dynamic> body = jsonDecode(responseBody);
 
       // 必要なデータを取得
-      groupChatNotUsers = body.map((dynamic json) => GroupChatMember.fromJson(json)).toList();
-
+      groupChatNotUsers =
+          body.map((dynamic json) => GroupChatMember.fromJson(json)).toList();
     } else {
       // リクエストが失敗した場合の処理
       print('リクエストが失敗しました: ${response.statusCode}');
@@ -49,16 +55,9 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        iconTheme: const IconThemeData(
-          color: Colors.white,
-        ),
-        backgroundColor: Colors.orange,
+        backgroundColor: Colors.red[200],
         centerTitle: true,
-        elevation: 0.0,
-        title: const Text(
-          'ルーム詳細情報',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('ルーム詳細情報'),
         actions: [
           IconButton(
             onPressed: () async {
@@ -68,8 +67,8 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => ChatMemberAddPage(
-                      groupChatRoomData: widget.groupChatRoomData,
-                      groupChatNotUsers: groupChatNotUsers,
+                    groupChatRoomData: widget.groupChatRoomData,
+                    groupChatNotUsers: groupChatNotUsers,
                   ),
                 ),
               );
@@ -78,7 +77,7 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
           ),
         ],
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_ios),
           onPressed: () async {
             Navigator.of(context).pop();
           },
@@ -102,23 +101,28 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
                       CircleAvatar(
                         backgroundColor: Colors.grey,
                         radius: 30,
-                        backgroundImage: widget.groupChatRoomData.imageURL != '' ? Image.network(
-                          widget.groupChatRoomData.imageURL,
-                          fit: BoxFit.cover,
-                          errorBuilder: (c, o, s) {
-                            return const Icon(
-                              Icons.error,
-                              color: Colors.red,
-                            );
-                          },
-                        ).image
-                            : const AssetImage('assets/images/group_default.jpg'),
+                        backgroundImage: widget.groupChatRoomData.imageURL != ''
+                            ? Image.network(
+                                widget.groupChatRoomData.imageURL,
+                                fit: BoxFit.cover,
+                                errorBuilder: (c, o, s) {
+                                  return const Icon(
+                                    Icons.error,
+                                    color: Colors.red,
+                                  );
+                                },
+                              ).image
+                            : const AssetImage(
+                                'assets/images/group_default.jpg'),
                       ),
-                      const SizedBox(width: 20,),
+                      const SizedBox(
+                        width: 20,
+                      ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('ルーム名： ${widget.groupChatRoomData.name}',
+                          Text(
+                            'ルーム名： ${widget.groupChatRoomData.name}',
                             style: const TextStyle(
                               fontWeight: FontWeight.w500,
                             ),
@@ -128,7 +132,8 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
                     ],
                   ),
                 ),
-                memberList(widget.groupChatUsers, widget.myData, widget.groupChatRoomData),
+                memberList(widget.groupChatUsers, widget.myData,
+                    widget.groupChatRoomData),
               ],
             ),
           ),
@@ -137,12 +142,14 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
     );
   }
 
-  Widget memberList(List<GroupChatUserData> groupChatUsers, GroupChatUserData myData, GroupChatRoomData groupChatRoomData) {
-    if(groupChatUsers.isNotEmpty){
+  Widget memberList(List<GroupChatUserData> groupChatUsers,
+      GroupChatUserData myData, GroupChatRoomData groupChatRoomData) {
+    if (groupChatUsers.isNotEmpty) {
       return Column(
         children: [
           const Center(
-            child: Text('メンバーリスト',
+            child: Text(
+              'メンバーリスト',
               style: TextStyle(
                 fontSize: 20,
                 color: Colors.black,
@@ -153,120 +160,135 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
             itemCount: groupChatUsers.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index){
-              return groupChatUsers[index].join == true ?
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
-                child: ListTile(
-                    leading: CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Colors.grey,
-                      backgroundImage: groupChatUsers[index].imageURL != '' ? Image.network(
-                        groupChatUsers[index].imageURL,
-                        fit: BoxFit.cover,
-                        errorBuilder: (c, o, s) {
-                          return const Icon(
-                            Icons.error,
-                            color: Colors.red,
-                          );
-                        },
-                      ).image
-                          : const AssetImage('assets/images/group_default.jpg'),
-                    ),
-                    title: Text(groupChatUsers[index].name),
-                    subtitle: Text('${groupChatUsers[index].grade} ${groupChatUsers[index].group}'),
-                  trailing: groupChatUsers[index].id != myData.id ? 
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.red),
-                      onPressed: () async {
-                        await showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return AlertDialog(
-                              title: const Text('メンバーを退会させる'),
-                              content: Text(
-                                '${groupChatUsers[index].name} をこのグループから退会させますか？',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.of(context).pop(false);
-                                  },
-                                  child: const Text('キャンセル'),
-                                ),
-                                TextButton(
-                                  onPressed: () async {
-                                    await _removeMemberFromGroup(groupChatUsers[index], groupChatRoomData);
-                                    await Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (context) => const Footer(pageNumber: 2),
-                                      ),
+            itemBuilder: (context, index) {
+              return groupChatUsers[index].join == true
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 5, vertical: 10),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Colors.grey,
+                          backgroundImage: groupChatUsers[index].imageURL != ''
+                              ? Image.network(
+                                  groupChatUsers[index].imageURL,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (c, o, s) {
+                                    return const Icon(
+                                      Icons.error,
+                                      color: Colors.red,
                                     );
                                   },
-                                  child: const Text('退会させる'),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                    },
-                  )
-                      : IconButton(
-                    onPressed: () async {
-                      await showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                            title: const Text('グループを退会する'),
-                            content: const Text(
-                              'あなたはこのグループを退会しますか？',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop(false);
-                                },
-                                child: const Text('キャンセル'),
-                              ),
-                              TextButton(
+                                ).image
+                              : const AssetImage(
+                                  'assets/images/group_default.jpg'),
+                        ),
+                        title: Text(groupChatUsers[index].name),
+                        subtitle: Text(
+                            '${groupChatUsers[index].grade} ${groupChatUsers[index].group}'),
+                        trailing: groupChatUsers[index].id != myData.id
+                            ? IconButton(
+                                icon: const Icon(Icons.delete_outline,
+                                    color: Colors.red),
                                 onPressed: () async {
-                                  await _exitMeFromGroup(myData, groupChatRoomData);
-                                  await Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => const Footer(pageNumber: 2),
-                                    ),
+                                  await showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        title: const Text('メンバーを退会させる'),
+                                        content: Text(
+                                          '${groupChatUsers[index].name} をこのグループから退会させますか？',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop(false);
+                                            },
+                                            child: const Text('キャンセル'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () async {
+                                              await _removeMemberFromGroup(
+                                                  groupChatUsers[index],
+                                                  groupChatRoomData);
+                                              await Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      const Footer(
+                                                          pageNumber: 2),
+                                                ),
+                                              );
+                                            },
+                                            child: const Text('退会させる'),
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   );
                                 },
-                                child: const Text('退会する'),
+                              )
+                            : IconButton(
+                                onPressed: () async {
+                                  await showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        title: const Text('グループを退会する'),
+                                        content: const Text(
+                                          'あなたはこのグループを退会しますか？',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop(false);
+                                            },
+                                            child: const Text('キャンセル'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () async {
+                                              await _exitMeFromGroup(
+                                                  myData, groupChatRoomData);
+                                              await Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      const Footer(
+                                                          pageNumber: 2),
+                                                ),
+                                              );
+                                            },
+                                            child: const Text('退会する'),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.exit_to_app,
+                                  color: Colors.red,
+                                ),
                               ),
-                            ],
-                          );
-                        },
-                      );
-                    },
-                      icon: const Icon(Icons.exit_to_app, color: Colors.red,),
-                  ),
-                ),
-              )
-              : const SizedBox();
+                      ),
+                    )
+                  : const SizedBox();
             },
           ),
         ],
       );
-    }
-    else {
+    } else {
       return const Text('チャットメンバーはいません');
     }
   }
 
-  Future<void> _removeMemberFromGroup(GroupChatUserData user, GroupChatRoomData groupChatRoomData) async {
+  Future<void> _removeMemberFromGroup(
+      GroupChatUserData user, GroupChatRoomData groupChatRoomData) async {
     // サーバーやデータベースとの通信を行い、ユーザーをグループから削除
-    var uri = Uri.parse('${httpUrl}group_member_update/${groupChatRoomData.id}/${user.id}');
+    var uri = Uri.parse(
+        '${httpUrl}group_member_update/${groupChatRoomData.id}/${user.id}');
 
     final response = await http.patch(uri);
 
     if (response.statusCode == 200) {
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('${user.name} がグループから退会させました。')),
       );
@@ -277,14 +299,15 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
     }
   }
 
-  Future<void> _exitMeFromGroup(GroupChatUserData myData, GroupChatRoomData groupChatRoomData) async {
+  Future<void> _exitMeFromGroup(
+      GroupChatUserData myData, GroupChatRoomData groupChatRoomData) async {
     // サーバーやデータベースとの通信を行い、ユーザーをグループから削除
-    var uri = Uri.parse('${httpUrl}group_member_update/${groupChatRoomData.id}/${myData.id}');
+    var uri = Uri.parse(
+        '${httpUrl}group_member_update/${groupChatRoomData.id}/${myData.id}');
 
     final response = await http.patch(uri);
 
     if (response.statusCode == 200) {
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('あなた(${myData.name})がグループから退会されました。')),
       );
@@ -294,6 +317,4 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
       );
     }
   }
-
-
 }
