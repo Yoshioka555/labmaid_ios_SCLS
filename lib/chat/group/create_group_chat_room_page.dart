@@ -48,7 +48,6 @@ class _AddRoomPage extends State<AddRoomPage> {
           appBar: AppBar(
             backgroundColor: Colors.red[200],
             centerTitle: true,
-            elevation: 0.0,
             leading: IconButton(
               icon: const Icon(
                 Icons.clear,
@@ -302,7 +301,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: '全体',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -320,7 +318,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: 'Network班',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -338,7 +335,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: 'Grid班',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -356,7 +352,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: 'Web班',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -379,7 +374,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: 'B4',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -397,7 +391,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: 'M1',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -415,7 +408,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: 'M2',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -433,7 +425,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: 'D',
                                         groupValue: _group,
                                         onChanged: (text) {
@@ -451,7 +442,6 @@ class _AddRoomPage extends State<AddRoomPage> {
                                   child: Row(
                                     children: [
                                       Radio(
-                                        activeColor: Colors.blueAccent,
                                         value: '',
                                         groupValue: _group,
                                         onChanged: (text) {
