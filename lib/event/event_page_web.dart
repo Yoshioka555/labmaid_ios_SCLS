@@ -6,8 +6,6 @@ import '../geo_location/location_member_index.dart';
 import '../header_footer_drawer/drawer.dart';
 import 'index/event_index_page_web.dart';
 
-//変更点
-//新規作成
 //Web用のイベント管理ページのUI
 
 class EventPageWeb extends StatelessWidget {

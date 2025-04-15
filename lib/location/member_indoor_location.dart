@@ -81,12 +81,7 @@ class _MemberLocationState extends State<MemberLocation> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        iconTheme: const IconThemeData(
-          color: Colors.white,
-        ),
-        backgroundColor: Colors.teal[300],
-        centerTitle: false,
-        elevation: 0.0,
+        backgroundColor: Colors.teal[100],
         title: const DoorStatusAppbar(),
         actions: [
           Padding(

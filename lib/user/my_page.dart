@@ -57,8 +57,6 @@ class _MyPageState extends State<MyPage> {
               ),
             ],
             backgroundColor: Colors.yellow[300],
-            centerTitle: false,
-            elevation: 0.0,
             title: const DoorStatusAppbar(),
           ),
           drawer: const UserDrawer(),
@@ -68,7 +66,7 @@ class _MyPageState extends State<MyPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.all(10.0),
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
@@ -99,23 +97,29 @@ class _MyPageState extends State<MyPage> {
                                   ),
                                 ),
                               ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  FittedBox(
-                                    child: Text(model.myData!.name
-                                        //'吉岡', // ダミーユーザ名
-                                        ),
-                                  ),
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-                                  FittedBox(
-                                    child: Text(model.myData!.email
-                                        //'yoshioka782@outlook.jp', // ダミーEmail
-                                        ),
-                                  ),
-                                ],
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    FittedBox(
+                                      child: Text(
+                                        model.myData!.name,
+                                        style: const TextStyle(fontSize: 20),
+                                      ),
+                                    ),
+                                    /*
+                                    const SizedBox(
+                                      height: 10,
+                                    ),
+                                    FittedBox(
+                                      child: Text(model.myData!.email
+                                          //'yoshioka782@outlook.jp', // ダミーEmail
+                                          ),
+                                    ),
+                                    */
+                                  ],
+                                ),
                               ),
                               SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.25,
@@ -204,10 +208,10 @@ class _MyPageState extends State<MyPage> {
 
                       // B4 の場合はすべて表示、それ以外は担当学生の報告のみ表示
                       if (model.myData!.grade == 'B4') ...[
-                        Expanded(child: ReportPage()),
-                        SendReportPage(),
+                        const Expanded(child: ReportPage()),
+                        const SendReportPage(),
                       ] else ...[
-                        Expanded(child: ReportPage()),
+                        const Expanded(child: ReportPage()),
                       ],
                     ],
                   )

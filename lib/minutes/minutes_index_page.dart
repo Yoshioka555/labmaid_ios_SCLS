@@ -57,7 +57,7 @@ class MemoListPage extends StatelessWidget {
                 ),
               ),
             ],
-            backgroundColor: Colors.blue[300],
+            backgroundColor: Colors.blue[100],
             title: const DoorStatusAppbar(),
           ),
           drawer: const UserDrawer(),
