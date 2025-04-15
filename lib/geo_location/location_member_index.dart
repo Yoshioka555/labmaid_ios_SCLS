@@ -15,7 +15,6 @@ class GeoLocationIndexPage extends StatefulWidget {
 }
 
 class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
-
   late WebSocketChannel _channel;
   List<UserData> userData = [];
 
@@ -40,9 +39,9 @@ class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
           userData = body
               .map((dynamic json) => UserData.fromJson(json))
               .where((user) => ![
-            'tERUcUIEJAcS8kHqvsxsighdDs93',//旧ahi
-            'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2',//旧徳永
-          ].contains(user.id))
+                    'tERUcUIEJAcS8kHqvsxsighdDs93', //旧ahi
+                    'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2', //旧徳永
+                  ].contains(user.id))
               .toList();
         });
       }
@@ -50,7 +49,6 @@ class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
       print('リクエストが失敗しました: ${responseGet.statusCode}');
     }
   }
-
 
   void _connectWebSocket() {
     _channel = WebSocketChannel.connect(
@@ -61,8 +59,8 @@ class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
       final int id = data['user_id'];
       final String location = data['now_location'];
       final String status = data['status'];
-      for(int i=0; i<userData.length; i++) {
-        if(userData[i].id == id) {
+      for (int i = 0; i < userData.length; i++) {
+        if (userData[i].id == id) {
           setState(() {
             userData[i].location = location;
             userData[i].status = status;
@@ -81,68 +79,61 @@ class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-            'リアルタイムメンバー位置表示',
-          style: TextStyle(
-            color: Colors.white,
-          ),
-        ),
+        title: const Text('リアルタイムメンバー位置表示'),
         leading: IconButton(
           onPressed: () {
             Navigator.pop(context);
           },
           icon: const Icon(Icons.arrow_back_ios),
         ),
-        backgroundColor: Colors.lightGreen.shade700,
-        iconTheme: const IconThemeData(
-          color: Colors.white,
-        ),
         centerTitle: false,
-        elevation: 0.0,
       ),
-      body: userData.isNotEmpty ? Scrollbar(
-        child: ListView.builder(
-          itemCount: userData.length,
-          shrinkWrap: true,
-          itemBuilder: (context, index){
-            return Container(
-              decoration: const BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: Colors.black12),
-                ),
+      body: userData.isNotEmpty
+          ? Scrollbar(
+              child: ListView.builder(
+                itemCount: userData.length,
+                shrinkWrap: true,
+                itemBuilder: (context, index) {
+                  return Container(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: Colors.black12),
+                      ),
+                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: Colors.grey,
+                        radius: 50,
+                        backgroundImage: userData[index].imageURL != ''
+                            ? Image.network(
+                                userData[index].imageURL,
+                                fit: BoxFit.cover,
+                                errorBuilder: (c, o, s) {
+                                  return const Icon(
+                                    Icons.error,
+                                    color: Colors.red,
+                                  );
+                                },
+                              ).image
+                            : const AssetImage('assets/images/default.png'),
+                      ),
+                      title: Text(userData[index].name),
+                      subtitle: Text(
+                          '${userData[index].group}　${userData[index].grade}　${userData[index].status}'),
+                      trailing: Text(userData[index].location),
+                    ),
+                  );
+                },
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: Colors.grey,
-                  radius: 50,
-                  backgroundImage: userData[index].imageURL != '' ? Image.network(
-                    userData[index].imageURL,
-                    fit: BoxFit.cover,
-                    errorBuilder: (c, o, s) {
-                      return const Icon(
-                        Icons.error,
-                        color: Colors.red,
-                      );
-                    },
-                  ).image
-                      : const AssetImage('assets/images/default.png'),
-                ),
-                title: Text(userData[index].name),
-                subtitle: Text('${userData[index].group}　${userData[index].grade}　${userData[index].status}'),
-                trailing: Text(userData[index].location),
-              ),
-            );
-          },
-        ),
-      )
+            )
           : Center(
-        child: CircularProgressIndicator(
-          color: Theme.of(context).primaryColor,
-        ),
-      ),
+              child: CircularProgressIndicator(
+                color: Theme.of(context).primaryColor,
+              ),
+            ),
     );
   }
 }
