@@ -55,10 +55,10 @@ class _FooterState extends State<Footer> {
   final List<Color?> _footerItemColor = [
     Colors.purple[300],
     Colors.green[300],
-    Colors.orange,
-    Colors.blue.shade800,
-    Colors.teal,
-    Colors.lightGreen.shade700,
+    Colors.orange[300],
+    Colors.blue[300],
+    Colors.red[300],
+    Colors.yellow[300],
   ];
 
   final _routes = [
