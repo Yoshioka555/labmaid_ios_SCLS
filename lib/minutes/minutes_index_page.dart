@@ -74,6 +74,7 @@ class MemoListPage extends StatelessWidget {
           floatingActionButton: Consumer<MemoListModel>(builder: (context, model, child) {
 
             return FloatingActionButton(
+              backgroundColor: Colors.blue[400],
               onPressed: () async {
                 final bool? added = await Navigator.push(
                   context,

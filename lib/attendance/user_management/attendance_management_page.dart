@@ -366,6 +366,7 @@ class _AttendanceManagementPage extends State<AttendanceManagementPage> {
                             ),
                             child: const Text('Net班'),  //グループ名
                           ),
+                          const SizedBox(width: 1.0),
                           Expanded(
                             child: Row(
                               children: groupAttendanceUser(users, 'Network班'),
@@ -392,6 +393,7 @@ class _AttendanceManagementPage extends State<AttendanceManagementPage> {
                             ),
                             child: const Text('Grid班'),  //グループ名
                           ),
+                          const SizedBox(width: 1.0),
                           Expanded(
                             child: Row(
                               children: groupAttendanceUser(users, 'Grid班'),
@@ -418,6 +420,7 @@ class _AttendanceManagementPage extends State<AttendanceManagementPage> {
                             ),
                             child: const Text('Web班'),  //グループ名
                           ),
+                          const SizedBox(width: 1.0),
                           Expanded(
                             child: Row(
                               children: groupAttendanceUser(users, 'Web班'),
@@ -444,6 +447,7 @@ class _AttendanceManagementPage extends State<AttendanceManagementPage> {
                             ),
                             child: const Text('教員'),  //グループ名
                           ),
+                          const SizedBox(width: 1.0),
                           Expanded(
                             child: Row(
                               children: groupAttendanceUser(users, '教員'),
@@ -470,15 +474,19 @@ class _AttendanceManagementPage extends State<AttendanceManagementPage> {
         .where((user) => user.group.contains(group))  // フィルタリング
         .map(
           (user) => Expanded(
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _attendanceColor(user.status),
-            border: Border.all(
-              color: Colors.black45,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1),
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(3),
+              color: _attendanceColor(user.status),
+              border: Border.all(
+                color: Colors.black45,
+              ),
             ),
+            child: FittedBox(child: Text(user.name)),
           ),
-          child: FittedBox(child: Text(user.name)),
         ),
       ),
     ).toList();
@@ -487,20 +495,20 @@ class _AttendanceManagementPage extends State<AttendanceManagementPage> {
 
   Color _attendanceColor(String text){
     if (text == '一時退席'){
-      return Colors.yellow;
+      return Colors.yellow.withValues(alpha: 0.9);
     }
     else if (text == '出席'){
-      return Colors.green;
+      return Colors.green.withValues(alpha: 0.9);
     }
     else if(text == '欠席'){
-      return Colors.red;
+      return Colors.red.withValues(alpha: 0.9);
     }
     else if(text == '帰宅'){
-      return Colors.grey;
+      return Colors.grey.withValues(alpha: 0.9);
     } else if (text == '授業中') {
-      return Colors.purple;
+      return Colors.purple.withValues(alpha: 0.9);
     } else {
-      return Colors.blue;
+      return Colors.blue.withValues(alpha: 0.9);
     }
   }
 

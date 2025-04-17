@@ -656,6 +656,7 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
           ),
           floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           floatingActionButton: FloatingActionButton(
+            backgroundColor: Colors.red[400],
             child: const Icon(Icons.add),
             onPressed: () async {
               //ルーム追加
