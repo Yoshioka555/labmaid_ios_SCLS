@@ -90,11 +90,6 @@ class UserDrawer extends StatelessWidget {
                   ],
                 ),
               ),
-              //罫線
-              const Divider(
-                height: 1,
-                thickness: 1,
-              ),
               //サブタイトル的なもの
               const Padding(
                 padding: EdgeInsets.all(16.0),
@@ -125,10 +120,6 @@ class UserDrawer extends StatelessWidget {
                   );
                 },
               ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-              ),
               const Padding(
                 padding: EdgeInsets.all(16.0),
                 child: Text(
@@ -145,11 +136,6 @@ class UserDrawer extends StatelessWidget {
                 leading: const Icon(Icons.poll),
                 title: const Text('Pole Manage'),
                 onTap: () => _PolelaunchUrl(),
-              ),
-
-              const Divider(
-                height: 1,
-                thickness: 1,
               ),
               const Padding(
                 padding: EdgeInsets.all(16.0),
