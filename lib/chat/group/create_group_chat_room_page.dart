@@ -46,7 +46,7 @@ class _AddRoomPage extends State<AddRoomPage> {
         ),
         child: Scaffold(
           appBar: AppBar(
-            backgroundColor: Colors.red[200],
+            backgroundColor: Colors.red[100],
             centerTitle: true,
             leading: IconButton(
               icon: const Icon(

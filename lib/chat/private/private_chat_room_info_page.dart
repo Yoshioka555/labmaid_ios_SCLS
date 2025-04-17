@@ -22,7 +22,7 @@ class _PrivateChatRoomInfoState extends State<PrivateChatRoomInfo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.red[200],
+        backgroundColor: Colors.red[100],
         centerTitle: true,
         elevation: 0.0,
         title: const Text('ルーム詳細情報'),

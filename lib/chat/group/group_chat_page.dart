@@ -585,7 +585,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.red[200],
+        backgroundColor: Colors.red[100],
         centerTitle: true,
         title: Text(widget.groupChatRoomData.name),
         actions: [

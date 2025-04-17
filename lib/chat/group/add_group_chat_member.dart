@@ -12,8 +12,8 @@ class ChatMemberAddPage extends StatefulWidget {
 
   const ChatMemberAddPage(
       {Key? key,
-      required this.groupChatRoomData,
-      required this.groupChatNotUsers})
+        required this.groupChatRoomData,
+        required this.groupChatNotUsers})
       : super(key: key);
 
   @override
@@ -29,7 +29,6 @@ class _ChatMemberAddPage extends State<ChatMemberAddPage> {
 
   Future addMember(List<GroupChatMember> newGroupChatMembers,
       GroupChatRoomData groupChatRoomData) async {
-    //　メンバーの追加
     for (int i = 0; i < newGroupChatMembers.length; i++) {
       if (newGroupChatMembers[i].join == true) {
         newMember.add(newGroupChatMembers[i].id);
@@ -52,25 +51,31 @@ class _ChatMemberAddPage extends State<ChatMemberAddPage> {
     );
 
     if (response.statusCode == 200) {
-      // POSTリクエストが成功した場合
       final responseData = jsonDecode(response.body);
       print('Response data: $responseData');
     } else {
-      // POSTリクエストが失敗した場合
       print('Request failed with status: ${response.statusCode}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // ✨ 非表示にしたいIDを除外
+    final filteredMembers = widget.groupChatNotUsers
+        .where((user) => ![
+      'tERUcUIEJAcS8kHqvsxsighdDs93', // ahi
+      'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2', // 徳永
+    ].contains(user.id))
+        .toList();
+
     return Theme(
       data: ThemeData(
-        useMaterial3: true, // Material 3 を有効化
+        useMaterial3: true,
         colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.red),
       ),
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Colors.red[200],
+          backgroundColor: Colors.red[100],
           centerTitle: true,
           title: const Text('メンバー追加'),
           leading: IconButton(
@@ -84,8 +89,7 @@ class _ChatMemberAddPage extends State<ChatMemberAddPage> {
               child: ElevatedButton(
                 onPressed: () async {
                   try {
-                    await addMember(
-                        widget.groupChatNotUsers, widget.groupChatRoomData);
+                    await addMember(widget.groupChatNotUsers, widget.groupChatRoomData);
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (context) => const Footer(pageNumber: 2),
@@ -98,14 +102,12 @@ class _ChatMemberAddPage extends State<ChatMemberAddPage> {
                     );
                     ScaffoldMessenger.of(context).showSnackBar(snackBar);
                   } catch (e) {
-                    //失敗した場合
-
                     final snackBar = SnackBar(
                       backgroundColor: Colors.red,
                       content: Text(e.toString()),
                     );
                     ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                  } finally {}
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
@@ -117,7 +119,7 @@ class _ChatMemberAddPage extends State<ChatMemberAddPage> {
         ),
         body: Scrollbar(
           child: ListView.builder(
-            itemCount: widget.groupChatNotUsers.length,
+            itemCount: filteredMembers.length,
             shrinkWrap: true,
             itemBuilder: (context, index) {
               return Container(
@@ -126,24 +128,28 @@ class _ChatMemberAddPage extends State<ChatMemberAddPage> {
                   leading: CircleAvatar(
                     backgroundColor: Colors.grey,
                     radius: 20,
-                    backgroundImage: widget.groupChatNotUsers[index].imageURL !=
-                            ''
+                    backgroundImage: filteredMembers[index].imageURL != ''
                         ? Image.network(
-                            widget.groupChatNotUsers[index].imageURL,
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, o, s) {
-                              return const Icon(Icons.error, color: Colors.red);
-                            },
-                          ).image
+                      filteredMembers[index].imageURL,
+                      fit: BoxFit.cover,
+                      errorBuilder: (c, o, s) {
+                        return const Icon(Icons.error, color: Colors.red);
+                      },
+                    ).image
                         : const AssetImage('assets/images/default.png'),
                   ),
-                  title: Text(widget.groupChatNotUsers[index].name),
-                  subtitle: Text(widget.groupChatNotUsers[index].group),
+                  title: Text(filteredMembers[index].name),
+                  subtitle: Text(filteredMembers[index].group),
                   trailing: Checkbox(
-                    value: widget.groupChatNotUsers[index].join,
+                    value: filteredMembers[index].join,
                     onChanged: (bool? val) {
                       setState(() {
-                        itemChange(val!, index, widget.groupChatNotUsers);
+                        // 元リストから該当ユーザーを探して更新
+                        final id = filteredMembers[index].id;
+                        final originalIndex = widget.groupChatNotUsers.indexWhere((e) => e.id == id);
+                        if (originalIndex != -1) {
+                          itemChange(val!, originalIndex, widget.groupChatNotUsers);
+                        }
                       });
                     },
                   ),

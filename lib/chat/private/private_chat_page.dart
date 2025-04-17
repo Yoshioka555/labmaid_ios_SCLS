@@ -549,7 +549,7 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
       appBar: AppBar(
         centerTitle: true,
         title: Text(widget.userData.name),
-        backgroundColor: Colors.red[200],
+        backgroundColor: Colors.red[100],
         actions: [
           IconButton(
             onPressed: () async {

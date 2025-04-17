@@ -317,7 +317,7 @@ class _ChatRoomListPage extends State<ChatRoomListPage> {
                     }),
               ),
             ],
-            backgroundColor: Colors.red[200],
+            backgroundColor: Colors.red[100],
             title: const DoorStatusAppbar(),
             bottom: const TabBar(
               tabs: <Tab>[

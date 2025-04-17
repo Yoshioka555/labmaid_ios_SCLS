@@ -28,7 +28,7 @@ class _GroupChatRoomDeletePage extends State<GroupChatRoomDeletePage> {
             Navigator.of(context).pop();
           },
         ),
-        backgroundColor: Colors.red[200],
+        backgroundColor: Colors.red[100],
         centerTitle: true,
         elevation: 0.0,
         title: const Text('ルーム削除'),

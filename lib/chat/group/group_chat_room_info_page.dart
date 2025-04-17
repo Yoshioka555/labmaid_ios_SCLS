@@ -55,7 +55,7 @@ class _GroupChatRoomInfoState extends State<GroupChatRoomInfo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.red[200],
+        backgroundColor: Colors.red[100],
         centerTitle: true,
         title: const Text('ルーム詳細情報'),
         actions: [
