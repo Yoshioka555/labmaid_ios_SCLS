@@ -52,6 +52,7 @@ class _AttendanceHomePageState extends State<AttendanceHomePage> {
                 },
               ),
             ),
+            /*
             Padding(
               padding: const EdgeInsets.all(4.0),
               child: IconButton(
@@ -65,6 +66,7 @@ class _AttendanceHomePageState extends State<AttendanceHomePage> {
                 },
               ),
             ),
+            */
           ],
           centerTitle: true,
           elevation: 0.0,

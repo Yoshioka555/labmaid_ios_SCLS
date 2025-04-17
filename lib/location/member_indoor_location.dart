@@ -102,6 +102,7 @@ class _MemberLocationState extends State<MemberLocation> {
                 },
               ),
             ),
+            /*
             Padding(
               padding: const EdgeInsets.all(4.0),
               child: IconButton(
@@ -115,6 +116,7 @@ class _MemberLocationState extends State<MemberLocation> {
                 },
               ),
             ),
+            */
           ],
         ),
         drawer: const UserDrawer(),

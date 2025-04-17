@@ -42,6 +42,7 @@ class _MyPageState extends State<MyPage> {
                   },
                 ),
               ),
+              /*
               Padding(
                 padding: const EdgeInsets.all(4.0),
                 child: IconButton(
@@ -55,6 +56,7 @@ class _MyPageState extends State<MyPage> {
                   },
                 ),
               ),
+              */
             ],
             backgroundColor: Colors.yellow[300],
             title: const DoorStatusAppbar(),

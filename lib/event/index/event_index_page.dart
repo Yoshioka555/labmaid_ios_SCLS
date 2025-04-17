@@ -349,6 +349,7 @@ class _EventIndexPageState extends State<EventIndexPage> {
                 },
               ),
             ),
+            /*
             Padding(
               padding: const EdgeInsets.all(4.0),
               child: IconButton(
@@ -362,9 +363,9 @@ class _EventIndexPageState extends State<EventIndexPage> {
                 },
               ),
             ),
+            */
           ],
           centerTitle: true,
-          elevation: 0.0,
           title: const DoorStatusAppbar(),
           bottom: const TabBar(
             tabs: <Tab>[

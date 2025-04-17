@@ -42,6 +42,7 @@ class AttendancePageWeb extends StatelessWidget {
               },
             ),
           ),
+          /*
           Padding(
             padding: const EdgeInsets.all(4.0),
             child: IconButton(
@@ -55,6 +56,7 @@ class AttendancePageWeb extends StatelessWidget {
               },
             ),
           ),
+          */
         ],
       ),
       drawer: const UserDrawer(),

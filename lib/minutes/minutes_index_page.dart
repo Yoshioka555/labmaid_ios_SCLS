@@ -43,6 +43,7 @@ class MemoListPage extends StatelessWidget {
                   },
                 ),
               ),
+              /*
               Padding(
                 padding: const EdgeInsets.all(4.0),
                 child: IconButton(
@@ -56,6 +57,7 @@ class MemoListPage extends StatelessWidget {
                   },
                 ),
               ),
+              */
             ],
             backgroundColor: Colors.blue[100],
             title: const DoorStatusAppbar(),
