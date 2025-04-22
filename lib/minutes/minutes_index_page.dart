@@ -16,16 +16,20 @@ class MemoListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    List<GroupColor> groupColorList = [GroupColor('Web班', Colors.cyanAccent), GroupColor('Net班', Colors.yellow), GroupColor('機械学習班', Colors.lightGreenAccent), GroupColor('時間拡大班', Colors.teal), GroupColor('All', Colors.purpleAccent), ];
+    List<GroupColor> groupColorList = [
+      GroupColor('Web班', Colors.cyanAccent.withValues(alpha: 0.7)),
+      GroupColor('Net班', Colors.yellow.withValues(alpha: 0.7)),
+      GroupColor('機械学習班', Colors.lightGreenAccent.withValues(alpha: 0.7)),
+      GroupColor('時間拡大班', Colors.teal.withValues(alpha: 0.7)),
+      GroupColor('All', Colors.purpleAccent.withValues(alpha: 0.7)),
+    ];
 
     return ChangeNotifierProvider<MemoListModel>(
       create: (_) => MemoListModel()..fetchMemoList(),
       child: Theme(
         data: ThemeData(
           useMaterial3: true, // Material 3 を有効化
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue
-          ),
+          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue),
         ),
         child: Scaffold(
           appBar: AppBar(
@@ -64,7 +68,6 @@ class MemoListPage extends StatelessWidget {
           ),
           drawer: const UserDrawer(),
           body: Consumer<MemoListModel>(builder: (context, model, child) {
-
             // ListView(children: widgets)
             return ListView.builder(
               itemCount: groupColorList.length,
@@ -72,9 +75,8 @@ class MemoListPage extends StatelessWidget {
                   _buildList(groupColorList[index], context, model),
             );
           }),
-
-          floatingActionButton: Consumer<MemoListModel>(builder: (context, model, child) {
-
+          floatingActionButton:
+              Consumer<MemoListModel>(builder: (context, model, child) {
             return FloatingActionButton(
               backgroundColor: Colors.blue[400],
               onPressed: () async {
@@ -98,70 +100,78 @@ class MemoListPage extends StatelessWidget {
               tooltip: 'Increment',
               child: const Icon(Icons.add),
             );
-          }
-          ),
+          }),
         ),
       ),
     );
   }
 
-  Widget _buildList(GroupColor list, BuildContext context, MemoListModel model) {
-    return ExpansionTile(
-      collapsedBackgroundColor: list.color,
-      backgroundColor: list.color,
-      textColor: Colors.black,
-      title: Text(
-        list.group,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),
+  Widget _buildList(
+      GroupColor list, BuildContext context, MemoListModel model) {
+    return Padding(
+      padding: const EdgeInsets.all(2.0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: ExpansionTile(
+          collapsedBackgroundColor: list.color,
+          backgroundColor: list.color,
+          textColor: Colors.black,
+          title: Text(
+            list.group,
+            style: const TextStyle(fontSize: 18),
+          ),
+          children: [
+            ListTile(
+              title: TextButton(
+                onPressed: () async {
+                  //memolist取得(ミーティング)
+                  await model.memoGetList(list.group, 'ミーティング');
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          MemoListShow(memoList: model.memoList),
+                      fullscreenDialog: true,
+                    ),
+                  );
+                },
+                style: TextButton.styleFrom(
+                  alignment: Alignment.centerLeft,
+                ),
+                child: const Text(
+                  'ミーティング',
+                  style: TextStyle(color: Colors.black),
+                  textAlign: TextAlign.left,
+                ),
+              ),
+            ),
+            ListTile(
+              title: TextButton(
+                onPressed: () async {
+                  //memolist取得(その他)
+                  await model.memoGetList(list.group, 'その他');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          MemoListShow(memoList: model.memoList),
+                      fullscreenDialog: true,
+                    ),
+                  );
+                },
+                style: TextButton.styleFrom(
+                  alignment: Alignment.centerLeft,
+                ),
+                child: const Text(
+                  'その他',
+                  style: TextStyle(color: Colors.black),
+                  textAlign: TextAlign.left,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      children: [
-        ListTile(
-          title: TextButton(
-            onPressed: () async {
-              //memolist取得(ミーティング)
-              await model.memoGetList(list.group, 'ミーティング');
-              await Navigator.push(context,
-                MaterialPageRoute(
-                  builder: (context) => MemoListShow(memoList: model.memoList),
-                  fullscreenDialog: true,
-                ),
-              );
-            },
-            style: TextButton.styleFrom(
-              alignment: Alignment.centerLeft,
-            ),
-            child: const Text('ミーティング',
-              style: TextStyle(
-                  color: Colors.black
-              ),
-              textAlign: TextAlign.left,
-            ),
-          ),
-        ),
-        ListTile(
-          title: TextButton(
-            onPressed: () async {
-              //memolist取得(その他)
-              await model.memoGetList(list.group, 'その他');
-              Navigator.push(context,
-                MaterialPageRoute(
-                  builder: (context) => MemoListShow(memoList: model.memoList),
-                  fullscreenDialog: true,
-                ),
-              );
-            },
-            style: TextButton.styleFrom(
-              alignment: Alignment.centerLeft,
-            ),
-            child: const Text('その他',
-              style: TextStyle(
-                  color: Colors.black
-              ),
-              textAlign: TextAlign.left,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -9,6 +9,7 @@ import '../network/url.dart';
 
 class EditMemoPage extends StatefulWidget {
   final MemoData memo;
+
   const EditMemoPage(this.memo, {super.key});
 
   @override
@@ -16,7 +17,6 @@ class EditMemoPage extends StatefulWidget {
 }
 
 class _EditMemoPageState extends State<EditMemoPage> {
-
   late String _team;
   late TextEditingController _titleController;
   late FocusNode _titleNode;
@@ -42,17 +42,9 @@ class _EditMemoPageState extends State<EditMemoPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.blue.shade800,
-        iconTheme: const IconThemeData(
-          color: Colors.white,
-        ),
+        backgroundColor: Colors.blue[100],
         centerTitle: true,
-        elevation: 0.0,
-        title: const Text('議事録編集',
-          style: TextStyle(
-            color: Colors.white,
-          ),
-        ),
+        title: const Text('議事録編集'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
@@ -61,140 +53,136 @@ class _EditMemoPageState extends State<EditMemoPage> {
         ),
       ),
       body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: SingleChildScrollView(
-              child: GestureDetector(
-                onTap: () {
-                  FocusScope.of(context).unfocus(); // フォーカスを解除
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Wrap(
-                      spacing: 10,
-                      children: [
-                        ChoiceChip(
-                          label: const Text("ミーティング"),
-                          selected: _kinds == 'ミーティング',
-                          backgroundColor: Colors.grey,
-                          selectedColor: Colors.purpleAccent[100],
-                          onSelected: (_) {
-                            setState(() {
-                              _kinds = 'ミーティング';
-                            });
-                          },
-                        ),
-                        ChoiceChip(
-                          label: const Text("その他"),
-                          selected: _kinds == 'その他',
-                          backgroundColor: Colors.grey,
-                          selectedColor: Colors.purpleAccent[100],
-                          onSelected: (_) {
-                            setState(() {
-                              _kinds = 'その他';
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                    TextField(
-                      controller: _titleController,
-                      decoration: InputDecoration(
-                        labelText: 'タイトル',
-                        hintText: 'タイトルを入力',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.0),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20,),
-                    InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: '製作者名',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.0),
-                        ),
-                      ),
-                      child: Text(widget.memo.userName),
-                    ),
-                    RadioListTile(
-                      title: const Text('Web班'),
-                      value: 'Web班',
-                      groupValue: _team,
-                      onChanged: (value) {
-                        setState(() {
-                          _team = value!;
-                        });
-                      },
-                    ),
-                    RadioListTile(
-                      title: const Text('Net班'),
-                      value: 'Net班',
-                      groupValue: _team,
-                      onChanged: (value) {
-                        setState(() {
-                          _team = value!;
-                        });
-                      },
-                    ),
-                    RadioListTile(
-                      title: const Text('機械学習班'),
-                      value: '機械学習班',
-                      groupValue: _team,
-                      onChanged: (value) {
-                        setState(() {
-                          _team = value!;
-                        });
-                      },
-                    ),
-                    RadioListTile(
-                      title: const Text('時間拡大班'),
-                      value: '時間拡大班',
-                      groupValue: _team,
-                      onChanged: (value) {
-                        setState(() {
-                          _team = value!;
-                        });
-                      },
-                    ),
-                    RadioListTile(
-                      title: const Text('All'),
-                      value: 'All',
-                      groupValue: _team,
-                      onChanged: (value) {
-                        setState(() {
-                          _team = value!;
-                        });
-                      },
-                    ),
-                    ElevatedButton(
-                        onPressed: () async {
-                          //model.team = _team;
-                          try {
-                            await update();
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const Footer(pageNumber: 3),
-                              ),
-                            );
-                          } catch(e) {
-                            final snackBar = SnackBar(
-                              backgroundColor: Colors.red,
-                              content: Text(e.toString()),
-                            );
-                            ScaffoldMessenger.of(context).
-                            showSnackBar(snackBar);
-                          }
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: SingleChildScrollView(
+            child: GestureDetector(
+              onTap: () {
+                FocusScope.of(context).unfocus(); // フォーカスを解除
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    children: [
+                      ChoiceChip(
+                        label: const Text("ミーティング"),
+                        selected: _kinds == 'ミーティング',
+                        onSelected: (_) {
+                          setState(() {
+                            _kinds = 'ミーティング';
+                          });
                         },
-                        child: const Text('更新する')
+                      ),
+                      ChoiceChip(
+                        label: const Text("その他"),
+                        selected: _kinds == 'その他',
+                        onSelected: (_) {
+                          setState(() {
+                            _kinds = 'その他';
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                  TextField(
+                    controller: _titleController,
+                    decoration: InputDecoration(
+                      labelText: 'タイトル',
+                      hintText: 'タイトルを入力',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: '製作者名',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                    ),
+                    child: Text(widget.memo.userName),
+                  ),
+                  RadioListTile(
+                    title: const Text('Web班'),
+                    value: 'Web班',
+                    groupValue: _team,
+                    onChanged: (value) {
+                      setState(() {
+                        _team = value!;
+                      });
+                    },
+                  ),
+                  RadioListTile(
+                    title: const Text('Net班'),
+                    value: 'Net班',
+                    groupValue: _team,
+                    onChanged: (value) {
+                      setState(() {
+                        _team = value!;
+                      });
+                    },
+                  ),
+                  RadioListTile(
+                    title: const Text('機械学習班'),
+                    value: '機械学習班',
+                    groupValue: _team,
+                    onChanged: (value) {
+                      setState(() {
+                        _team = value!;
+                      });
+                    },
+                  ),
+                  RadioListTile(
+                    title: const Text('時間拡大班'),
+                    value: '時間拡大班',
+                    groupValue: _team,
+                    onChanged: (value) {
+                      setState(() {
+                        _team = value!;
+                      });
+                    },
+                  ),
+                  RadioListTile(
+                    title: const Text('All'),
+                    value: 'All',
+                    groupValue: _team,
+                    onChanged: (value) {
+                      setState(() {
+                        _team = value!;
+                      });
+                    },
+                  ),
+                  ElevatedButton(
+                      onPressed: () async {
+                        //model.team = _team;
+                        try {
+                          await update();
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const Footer(pageNumber: 3),
+                            ),
+                          );
+                        } catch (e) {
+                          final snackBar = SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text(e.toString()),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                        }
+                      },
+                      child: const Text('更新する')),
+                ],
               ),
             ),
           ),
+        ),
       ),
     );
   }
@@ -215,7 +203,6 @@ class _EditMemoPageState extends State<EditMemoPage> {
         'team': _team,
         'kinds': _kinds,
       }),
-
     );
 
     if (response.statusCode == 200) {
@@ -226,6 +213,5 @@ class _EditMemoPageState extends State<EditMemoPage> {
       // POSTリクエストが失敗した場合
       print('Request failed with status: ${response.statusCode}');
     }
-
   }
 }

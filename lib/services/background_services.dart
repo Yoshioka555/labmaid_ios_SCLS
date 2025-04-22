@@ -43,6 +43,7 @@ void onStart(ServiceInstance service) async {
   });
 }
 
+
 Future<Position?> getCurrentLocation() async {
   LocationPermission permission = await Geolocator.checkPermission();
 

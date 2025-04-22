@@ -70,28 +70,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   width: 400,
                   child: Stack(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(15.0),
-                        child: Align(
-                          alignment: Alignment.topRight,
-                          child: SizedBox(
-                              height: 50,
-                              child: Image(
-                                  image: AssetImage(
-                                      'assets/images/labmaid2_touka.png'))),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Align(
-                          alignment: Alignment.topLeft,
-                          child: IconButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
-                              icon: const Icon(Icons.clear)),
-                        ),
-                      ),
                       Center(
                         //スクロール機能
                         child: SingleChildScrollView(
@@ -380,6 +358,28 @@ class _RegisterPageState extends State<RegisterPage> {
                               ],
                             ),
                           ),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.all(15.0),
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: SizedBox(
+                              height: 50,
+                              child: Image(
+                                  image: AssetImage(
+                                      'assets/images/labmaid2_touka.png'))),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: IconButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              icon: const Icon(Icons.clear)),
                         ),
                       ),
                       if (model.isLoading)

@@ -66,8 +66,6 @@ class _AddMemoPageState extends State<AddMemoPage> {
                       ChoiceChip(
                         label: const Text("ミーティング"),
                         selected: _kinds == 'ミーティング',
-                        backgroundColor: Colors.grey,
-                        selectedColor: Colors.purpleAccent[100],
                         onSelected: (_) {
                           setState(() {
                             _kinds = 'ミーティング';
@@ -77,8 +75,6 @@ class _AddMemoPageState extends State<AddMemoPage> {
                       ChoiceChip(
                         label: const Text("その他"),
                         selected: _kinds == 'その他',
-                        backgroundColor: Colors.grey,
-                        selectedColor: Colors.purpleAccent[100],
                         onSelected: (_) {
                           setState(() {
                             _kinds = 'その他';

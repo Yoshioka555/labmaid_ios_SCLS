@@ -305,7 +305,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -322,7 +323,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -339,7 +341,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -356,7 +359,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -378,7 +382,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -395,7 +400,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -412,7 +418,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -429,7 +436,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -446,7 +454,8 @@ class _AddRoomPage extends State<AddRoomPage> {
                                         groupValue: _group,
                                         onChanged: (text) {
                                           _handleRadioButton(text!);
-                                          model.radioChange(model.users, _group);
+                                          model.radioChange(
+                                              model.users, _group);
                                         },
                                       ),
                                       const Expanded(
@@ -507,7 +516,7 @@ class _AddRoomPage extends State<AddRoomPage> {
                                     horizontal: 40,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xff6471e9),
+                                    color: const Color(0xffe96474),
                                     borderRadius: BorderRadius.circular(7.0),
                                     boxShadow: const [
                                       BoxShadow(
@@ -537,9 +546,7 @@ class _AddRoomPage extends State<AddRoomPage> {
                     ),
                   ),
                 ),
-                const SizedBox(
-                  height: 60,
-                ),
+                const SizedBox(height: 20),
               ],
             );
           }),

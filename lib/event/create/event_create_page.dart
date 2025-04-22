@@ -271,7 +271,8 @@ class _CreateEventPageState extends State<CreateEventPage> {
                                               _content = text.toString();
                                               if (text.toString() == 'ミーティング') {
                                                 _display = false;
-                                                _titleController.text = 'ミーティング';
+                                                _titleController.text =
+                                                    'ミーティング';
                                               }
                                               if (text.toString() == '輪講') {
                                                 _display = false;
@@ -357,7 +358,8 @@ class _CreateEventPageState extends State<CreateEventPage> {
                                         color: Color(0xfff96c6c),
                                         fontSize: 12,
                                       ),
-                                      contentPadding: const EdgeInsets.symmetric(
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
                                         vertical: 10,
                                         horizontal: 20,
                                       ),
@@ -579,7 +581,8 @@ class _CreateEventPageState extends State<CreateEventPage> {
                                         color: Color(0xfff96c6c),
                                         fontSize: 12,
                                       ),
-                                      contentPadding: const EdgeInsets.symmetric(
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
                                         vertical: 10,
                                         horizontal: 20,
                                       ),
@@ -685,9 +688,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(
-                      height: 60,
-                    ),
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),

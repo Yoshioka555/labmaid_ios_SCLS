@@ -38,28 +38,6 @@ class ResetPasswordPage extends StatelessWidget {
                 width: 400,
                 child: Stack(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.all(20.0),
-                      child: Align(
-                        alignment: Alignment.topRight,
-                        child: SizedBox(
-                            height: 70,
-                            child: Image(
-                                image: AssetImage(
-                                    'assets/images/labmaid2_touka.png'))),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        child: IconButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                            icon: const Icon(Icons.clear)),
-                      ),
-                    ),
                     Center(
                       child: SingleChildScrollView(
                         child: Padding(
@@ -159,6 +137,28 @@ class ResetPasswordPage extends StatelessWidget {
                             ],
                           ),
                         ),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: SizedBox(
+                            height: 70,
+                            child: Image(
+                                image: AssetImage(
+                                    'assets/images/labmaid2_touka.png'))),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: const Icon(Icons.clear)),
                       ),
                     ),
                     if (model.isLoading)

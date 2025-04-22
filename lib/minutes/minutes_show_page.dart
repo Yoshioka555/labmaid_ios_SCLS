@@ -347,7 +347,7 @@ class _MemoListShow extends State<MemoListShow> {
                     );
                   },
                   // 編集機能を実装する場合ここを変更
-                  backgroundColor: Colors.blue,
+                  backgroundColor: Colors.grey,
                   foregroundColor: Colors.white,
                   icon: Icons.edit,
                   label: 'Edit',

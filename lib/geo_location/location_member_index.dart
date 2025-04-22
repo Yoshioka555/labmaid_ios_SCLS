@@ -80,7 +80,7 @@ class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('リアルタイムメンバー位置表示'),
+        title: const Text('Member Location'),
         leading: IconButton(
           onPressed: () {
             Navigator.pop(context);

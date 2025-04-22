@@ -15,7 +15,9 @@ final Uri _poleManegeUrl = Uri.parse('https://p.al.kansai-u.ac.jp/');
 
 class UserDrawer extends StatelessWidget {
   // 定数コンストラクタ
-  const UserDrawer({Key? key,}) : super(key: key);
+  const UserDrawer({
+    Key? key,
+  }) : super(key: key);
 
   // build()
   @override
@@ -30,72 +32,53 @@ class UserDrawer extends StatelessWidget {
               Container(
                 decoration: const BoxDecoration(
                   image: DecorationImage(
-                      image: AssetImage('assets/images/flutter_haikei.png'),
+                    image: AssetImage('assets/images/flutter_haikei.png'),
                     fit: BoxFit.cover,
                   ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const SizedBox(
-                      height: 15,
-                    ),
+                    const SizedBox(height: 15),
                     const Text(
                       'Menu & MyAccount',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 25,
-                      ),
+                      style: TextStyle(fontSize: 25),
                     ),
-                    const SizedBox(
-                      height: 7,
-                    ),
+                    const SizedBox(height: 7),
                     Text(
                       'UserName：${model.myData?.name}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
-                      ),
+                      style: const TextStyle(fontSize: 18),
                     ),
                     Text(
                       'Group：${model.myData?.group}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
-                      ),
+                      style: const TextStyle(fontSize: 18),
                     ),
                     Text(
                       'Grade：${model.myData?.grade}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
-                      ),
+                      style: const TextStyle(fontSize: 18),
                     ),
                     Text(
                       'Email：${model.myData?.email}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
-                      ),
+                      style: const TextStyle(fontSize: 18),
                     ),
                     Text(
                       '出席状況：${model.myData?.status}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
-                      ),
+                      style: const TextStyle(fontSize: 18),
                     ),
-                    const SizedBox(height: 15,
-                    ),
+                    const SizedBox(height: 15),
                   ],
                 ),
               ),
               //サブタイトル的なもの
               const Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text(
-                  '設定',
-                ),
+                child: Text('設定'),
               ),
               ListTile(
                 leading: const Icon(Icons.mail),
@@ -122,9 +105,7 @@ class UserDrawer extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text(
-                  '外部リンク',
-                ),
+                child: Text('外部リンク'),
               ),
               //外部ページに飛ぶ時に新しいタブが生成されるようになっています
               ListTile(
@@ -133,7 +114,7 @@ class UserDrawer extends StatelessWidget {
                 onTap: () => _HomelaunchUrl(),
               ),
               ListTile(
-                leading: const Icon(Icons.poll),
+                leading: const Icon(Icons.folder),
                 title: const Text('Pole Manage'),
                 onTap: () => _PolelaunchUrl(),
               ),
@@ -151,36 +132,36 @@ class UserDrawer extends StatelessWidget {
                     showDialog(
                         context: context,
                         builder: (_) => CupertinoAlertDialog(
-                          title: const Text("ログアウトしますか？"),
-                          actions: [
-                            CupertinoDialogAction(
-                                isDestructiveAction: true,
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                },
-                                child: const Text('Cancel')),
-                            CupertinoDialogAction(
-                              child: const Text('OK'),
-                              onPressed: () async {
-                                await deleteUserData();
-                                await FirebaseAuth.instance.signOut();
-                                await Navigator.pushAndRemoveUntil(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                      const LoginPage()),
+                              title: const Text("ログアウトしますか？"),
+                              actions: [
+                                CupertinoDialogAction(
+                                    isDestructiveAction: true,
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                    },
+                                    child: const Text('Cancel')),
+                                CupertinoDialogAction(
+                                  child: const Text('OK'),
+                                  onPressed: () async {
+                                    await deleteUserData();
+                                    await FirebaseAuth.instance.signOut();
+                                    await Navigator.pushAndRemoveUntil(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              const LoginPage()),
                                       (route) => false,
-                                );
-                                const snackBar = SnackBar(
-                                  backgroundColor: Colors.green,
-                                  content: Text('ログアウトしました'),
-                                );
-                                ScaffoldMessenger.of(context)
-                                    .showSnackBar(snackBar);
-                              },
-                            )
-                          ],
-                        ));
+                                    );
+                                    const snackBar = SnackBar(
+                                      backgroundColor: Colors.green,
+                                      content: Text('ログアウトしました'),
+                                    );
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(snackBar);
+                                  },
+                                )
+                              ],
+                            ));
                   } catch (e) {
                     //失敗した場合
                     final snackBar = SnackBar(
@@ -211,7 +192,4 @@ class UserDrawer extends StatelessWidget {
       throw Exception('Could not launch $_poleManegeUrl');
     }
   }
-
 }
-
-

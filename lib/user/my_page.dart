@@ -3,7 +3,7 @@ import 'package:labmaid/geo_location/location_member_index.dart';
 import 'package:labmaid/user/my_model.dart';
 import 'package:provider/provider.dart';
 import '../door_status/door_status_appbar.dart';
-import '../gemini/gemini_chat_page.dart';
+//import '../gemini/gemini_chat_page.dart';
 import '../report/board_report.dart';
 import '../report/board_report_send.dart';
 import '../header_footer_drawer/drawer.dart';
