@@ -456,7 +456,6 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
     }
   }
 
-
   void _showImageDialog(BuildContext context, String imageURL) {
     showDialog(
       context: context,

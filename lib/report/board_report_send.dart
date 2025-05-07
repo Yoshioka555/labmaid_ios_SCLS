@@ -17,18 +17,15 @@ class _SendReportPage extends State<SendReportPage> {
 
   late String firebaseUserId;
 
-  String? _recipientId; // 選択した受信者のID
-  List<Map<String, String>> _users = []; // ユーザーリスト: {name, id, status}
+  String? _recipientId;
+  List<Map<String, String>> _users = [];
   final int _maxLength = 1000;
 
   @override
   void initState() {
     super.initState();
     _contentController = TextEditingController();
-
     firebaseUserId = user!.uid;
-
-    // ユーザーリストを取得
     fetchUsers();
   }
 
@@ -43,12 +40,14 @@ class _SendReportPage extends State<SendReportPage> {
       setState(() {
         _users = data
             .where((user) =>
-        user['grade'] == 'M1' ||
+        (user['grade'] == 'M1' ||
             user['grade'] == 'M2' ||
             user['grade'] == 'D1' ||
             user['grade'] == 'D2' ||
             user['grade'] == 'D3' ||
-            user['grade'] == '教授')
+            user['grade'] == '教授') &&
+            user['id'] != 'tERUcUIEJAcS8kHqvsxsighdDs93' && // ahi
+            user['id'] != 'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2')     // 徳永
             .map<Map<String, String>>((user) {
           return {
             'name': user['name'] as String,
@@ -208,11 +207,11 @@ class _SendReportPage extends State<SendReportPage> {
         'content': content,
         'created_at': now.toIso8601String(),
         'user_id': userId,
-        'user_name': user!.displayName ?? 'Unknown', // 追加
+        'user_name': user!.displayName ?? 'Unknown',
         'recipient_user_id': recipientId,
         'recipient_user_name':
         _users.firstWhere((user) => user['id'] == recipientId)['name'] ??
-            'Unknown', // 追加
+            'Unknown',
       }),
     );
 
