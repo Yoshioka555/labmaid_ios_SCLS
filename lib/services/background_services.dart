@@ -1,3 +1,5 @@
+//旧手法
+
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_background_service/flutter_background_service.dart';
@@ -127,9 +129,9 @@ Future<void> postLocation() async {
     final wifiBSSID = await info.getWifiBSSID();
     final wifiSSID = await info.getWifiName();
 
-    print(wifiBSSID);
-    print(wifiSSID);
-    print(firebaseUserId);
+    //print(wifiBSSID);
+    //print(wifiSSID);
+    //print(firebaseUserId);
 
     if (firebaseUserId != null) {
 
@@ -188,3 +190,344 @@ Future<bool> onIosBackground(ServiceInstance service) async {
   await postLocation();
   return true;
 }
+
+/*
+//新手法 実験用
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+
+import '../network/url.dart';
+import '../user/shared_preferences.dart';
+
+Future initializeBackgroundService() async {
+  final service = FlutterBackgroundService();
+
+  await service.configure(
+    androidConfiguration: AndroidConfiguration(
+      onStart: onStart,
+      autoStart: true,
+      isForegroundMode: true,
+    ),
+    iosConfiguration: IosConfiguration(
+      autoStart: true,
+      onForeground: onStart,
+      onBackground: onIosBackground,
+    ),
+  );
+}
+
+@pragma('vm:entry-point')
+void onStart(ServiceInstance service) async {
+  print('[INIT] onStart() 開始');
+  Timer.periodic(const Duration(minutes: 1), (timer) async {
+    if (service is AndroidServiceInstance && !(await service.isForegroundService())) {
+      print('[SKIP] フォアグラウンドサービスではないためスキップ');
+      return;
+    }
+
+    print('[TIMER] 1分ごとの処理を実行');
+    await checkStatusAndForceReturnHome();
+  });
+}
+
+@pragma('vm:entry-point')
+Future<bool> onIosBackground(ServiceInstance service) async {
+  print('[INIT] iOSバックグラウンドでの実行開始');
+  await checkStatusAndForceReturnHome();
+  return true;
+}
+
+Future<void> checkStatusAndForceReturnHome() async {
+  try {
+    final firebaseUserId = await getUserData();
+    print('[LOG] Firebase UID: $firebaseUserId');
+
+    if (firebaseUserId == null) {
+      print('[ERROR] UIDが取得できなかったため処理中断');
+      return;
+    }
+
+    final uri = Uri.parse('${httpUrl}users_attendance');
+    print('[HTTP] ユーザー出席情報を取得: $uri');
+
+    final response = await http.get(uri);
+    print('[HTTP] レスポンスステータス: ${response.statusCode}');
+
+    if (response.statusCode == 200) {
+      final decodedBody = utf8.decode(response.bodyBytes);
+      final List<dynamic> userList = jsonDecode(decodedBody);
+      print('[LOG] 全体ユーザー数: ${userList.length}');
+
+      final user = userList.firstWhere(
+            (u) => u["id"] == firebaseUserId,
+        orElse: () => null,
+      );
+
+      if (user == null) {
+        print('[ERROR] 自分の情報が user_attendance に見つかりません');
+        return;
+      }
+
+      final status = user["status"];
+      print('[LOG] 自分のステータス: $status');
+      print('[DEBUG] status.codeUnits: ${status.codeUnits}');
+
+      if (status.contains("一時退席")) {
+        print('[DETECT] 「一時退席」と判定されたため、GPS起動を試みます');
+
+        final position = await getCurrentLocation();
+        if (position != null) {
+          print('[GPS] 位置取得成功: 緯度 ${position.latitude}, 経度 ${position.longitude}');
+          print('[ACTION] 「帰宅」に更新処理を開始');
+          await attendanceUpdate("帰宅");
+        } else {
+          print('[GPS] 位置情報取得失敗 → 「帰宅」更新を中止');
+        }
+      } else {
+        print('[SKIP] ステータスが一時退席ではないため何もしません');
+      }
+    } else {
+      print('[ERROR] user_attendance API取得失敗（${response.statusCode}）');
+    }
+  } catch (e) {
+    print('[EXCEPTION] 処理中にエラー発生: $e');
+  }
+}
+
+Future<Position?> getCurrentLocation() async {
+  print('[GPS] 現在位置取得処理を開始');
+
+  LocationPermission permission = await Geolocator.checkPermission();
+
+  if (permission == LocationPermission.denied) {
+    print('[GPS] 権限未許可 → リクエスト開始');
+    permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) {
+      print('[GPS] 権限が拒否されたため位置取得不可');
+      return null;
+    }
+  }
+
+  if (permission == LocationPermission.deniedForever) {
+    print('[GPS] 永久に拒否されているため位置取得不可');
+    return null;
+  }
+
+  try {
+    final position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+    return position;
+  } catch (e) {
+    print('[GPS ERROR] getCurrentPosition中に例外: $e');
+    return null;
+  }
+}
+
+Future<void> attendanceUpdate(String updateStatus) async {
+  final firebaseUserId = await getUserData();
+  print('[PATCH] ステータス更新開始（uid: $firebaseUserId, 新ステータス: $updateStatus）');
+
+  if (firebaseUserId == null) {
+    print('[ERROR] attendanceUpdate内でUIDが null');
+    return;
+  }
+
+  final uri = Uri.parse('${httpUrl}update_user_status/$firebaseUserId');
+  print('[PATCH] リクエスト先: $uri');
+
+  final Map<String, dynamic> data = {
+    'status': updateStatus,
+  };
+
+  final Map<String, String> headers = {
+    'Content-Type': 'application/json',
+  };
+
+  try {
+    final response = await http.patch(
+      uri,
+      headers: headers,
+      body: json.encode(data),
+    );
+
+    print('[PATCH] ステータスコード: ${response.statusCode}');
+    print('[PATCH] レスポンス: ${response.body}');
+  } catch (e) {
+    print('[PATCH ERROR] 更新失敗: $e');
+  }
+}
+*/
+
+//新手法
+/*
+
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import 'package:latlong2/latlong.dart';
+import 'package:network_info_plus/network_info_plus.dart';
+
+import '../network/url.dart';
+import '../user/shared_preferences.dart';
+
+Future initializeBackgroundService() async {
+  final service = FlutterBackgroundService();
+
+  await service.configure(
+    androidConfiguration: AndroidConfiguration(
+      onStart: onStart,
+      autoStart: true,
+      isForegroundMode: true,
+    ),
+    iosConfiguration: IosConfiguration(
+      autoStart: true,
+      onForeground: onStart,
+      onBackground: onIosBackground,
+    ),
+  );
+}
+
+@pragma('vm:entry-point')
+void onStart(ServiceInstance service) async {
+  Timer.periodic(const Duration(minutes: 1), (timer) async {
+    if (service is AndroidServiceInstance && !(await service.isForegroundService())) {
+      return;
+    }
+
+    await checkSelfStatusAndLocation();
+  });
+}
+
+Future<bool> onIosBackground(ServiceInstance service) async {
+  await checkSelfStatusAndLocation();
+  return true;
+}
+
+Future<void> checkSelfStatusAndLocation() async {
+  try {
+    final firebaseUserId = await getUserData();
+    if (firebaseUserId == null) return;
+
+    final uri = Uri.parse('https://sui.al.kansai-u.ac.jp/api/user_attendance');
+    final response = await http.get(uri);
+
+    if (response.statusCode == 200) {
+      final List<dynamic> userList = json.decode(response.body);
+      final user = userList.firstWhere(
+        (u) => u["id"] == firebaseUserId,
+        orElse: () => null,
+      );
+
+      if (user == null) return;
+
+      final status = user["status"];
+      print("現在のステータス: $status");
+
+      if (status == "一時退席") {
+        final position = await getCurrentLocation();
+        if (position == null) return;
+
+        final location = _checkDistance(position);
+        print("現在地: $location");
+
+        if (location == "キャンパス外") {
+          await attendanceUpdate("帰宅");
+        }
+      }
+    } else {
+      print("ユーザ一覧取得失敗: ${response.statusCode}");
+    }
+  } catch (e) {
+    print("エラー: $e");
+  }
+}
+
+Future<Position?> getCurrentLocation() async {
+  LocationPermission permission = await Geolocator.checkPermission();
+
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) {
+      print('位置情報の権限が拒否されました。');
+      return null;
+    }
+  }
+
+  if (permission == LocationPermission.deniedForever) {
+    print('位置情報の権限が永久に拒否されています。');
+    return null;
+  }
+
+  return await Geolocator.getCurrentPosition(
+    desiredAccuracy: LocationAccuracy.high,
+  );
+}
+
+double distanceInMeters(Position target, LatLng center) {
+  return Geolocator.distanceBetween(
+    center.latitude,
+    center.longitude,
+    target.latitude,
+    target.longitude,
+  );
+}
+
+String _checkDistance(Position position) {
+  const center = LatLng(34.77513, 135.51208);
+  const mealCenter = LatLng(34.77441, 135.51176);
+  const libraryCenter = LatLng(34.77496, 135.51013);
+  const forthCenter = LatLng(34.77358, 135.51256);
+  const labCenter = LatLng(34.77456, 135.51286);
+  const stationCenter = LatLng(34.77094, 135.50615);
+
+  double centerDistance = distanceInMeters(position, center);
+  double mealDistance = distanceInMeters(position, mealCenter);
+  double libraryDistance = distanceInMeters(position, libraryCenter);
+  double forthDistance = distanceInMeters(position, forthCenter);
+  double labDistance = distanceInMeters(position, labCenter);
+  double stationDistance = distanceInMeters(position, stationCenter);
+
+  if (stationDistance <= 100) return '関大前駅周辺';
+  if (labDistance <= 10) return '研究室周辺';
+  if (forthDistance <= 100) return '第４学舎周辺';
+  if (libraryDistance <= 20) return '図書館周辺';
+  if (mealDistance <= 10) return '凛風館周辺';
+  if (centerDistance <= 340) return 'キャンパス内';
+  return 'キャンパス外';
+}
+
+Future<void> attendanceUpdate(String updateStatus) async {
+  final firebaseUserId = await getUserData();
+  if (firebaseUserId == null) return;
+
+  final uri = Uri.parse('${httpUrl}update_user_status/$firebaseUserId');
+
+  Map<String, dynamic> data = {
+    'status': updateStatus,
+  };
+
+  Map<String, String> headers = {
+    'Content-Type': 'application/json',
+  };
+
+  try {
+    final response = await http.patch(
+      uri,
+      headers: headers,
+      body: json.encode(data),
+    );
+
+    print('Response status: ${response.statusCode}');
+    print('Response body: ${response.body}');
+  } catch (e) {
+    print('Error: $e');
+  }
+}
+
+ */

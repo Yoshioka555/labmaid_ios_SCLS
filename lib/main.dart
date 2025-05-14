@@ -10,6 +10,7 @@ import 'login/login_page.dart'; // ログインページのインポート
 import 'package:flutter/foundation.dart';
 import 'firebase_options.dart'; // Firebaseオプションのインポート
 import 'shared/constants.dart'; // 定数のインポート
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'dart:async';
 
 Future<void> main() async {
@@ -33,9 +34,13 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    //デバイスのトークンを取得
+    //final fcmToken = await FirebaseMessaging.instance.getToken();
+    //debugPrint('FCM Token: $fcmToken');
     // 位置情報の許可をリクエスト
     await requestLocationPermission();
     await initializeBackgroundService(); // バックグラウンドサービスの初期化
+    //FirebaseMessaging.instance.requestPermission();
   }
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -45,7 +50,7 @@ Future<void> main() async {
 
   // MyAppウィジェットをルートとして実行
   runApp(
-    const MyApp()
+      const MyApp()
   );
 }
 
