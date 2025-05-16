@@ -1,5 +1,4 @@
 //旧手法
-
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_background_service/flutter_background_service.dart';
@@ -190,7 +189,6 @@ Future<bool> onIosBackground(ServiceInstance service) async {
   await postLocation();
   return true;
 }
-
 /*
 //新手法 実験用
 import 'dart:async';
@@ -250,26 +248,15 @@ Future<void> checkStatusAndForceReturnHome() async {
       return;
     }
 
-    final uri = Uri.parse('${httpUrl}users_attendance');
-    print('[HTTP] ユーザー出席情報を取得: $uri');
+    final uri = Uri.parse('${httpUrl}users/$firebaseUserId');
+    print('[HTTP] 自分の出席情報を取得: $uri');
 
     final response = await http.get(uri);
     print('[HTTP] レスポンスステータス: ${response.statusCode}');
 
     if (response.statusCode == 200) {
       final decodedBody = utf8.decode(response.bodyBytes);
-      final List<dynamic> userList = jsonDecode(decodedBody);
-      print('[LOG] 全体ユーザー数: ${userList.length}');
-
-      final user = userList.firstWhere(
-            (u) => u["id"] == firebaseUserId,
-        orElse: () => null,
-      );
-
-      if (user == null) {
-        print('[ERROR] 自分の情報が user_attendance に見つかりません');
-        return;
-      }
+      final user = jsonDecode(decodedBody);
 
       final status = user["status"];
       print('[LOG] 自分のステータス: $status');
@@ -290,12 +277,13 @@ Future<void> checkStatusAndForceReturnHome() async {
         print('[SKIP] ステータスが一時退席ではないため何もしません');
       }
     } else {
-      print('[ERROR] user_attendance API取得失敗（${response.statusCode}）');
+      print('[ERROR] ユーザー情報取得API失敗（${response.statusCode}）');
     }
   } catch (e) {
     print('[EXCEPTION] 処理中にエラー発生: $e');
   }
 }
+
 
 Future<Position?> getCurrentLocation() async {
   print('[GPS] 現在位置取得処理を開始');
@@ -361,7 +349,6 @@ Future<void> attendanceUpdate(String updateStatus) async {
   }
 }
 */
-
 //新手法
 /*
 
