@@ -64,6 +64,7 @@
 		<string>location</string>
 		<string>bluetooth-central</string>
 		<string>nearby-interaction</string>
+		<string>remote-notification</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string></string>

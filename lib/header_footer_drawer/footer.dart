@@ -11,6 +11,8 @@ import '../attendance/attendance_page_responsive.dart';
 import '../event/event_responsive_page.dart';
 import '../network/url.dart';
 import '../user/my_page.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:http/http.dart' as http;
 
@@ -69,6 +71,38 @@ class _FooterState extends State<Footer> {
     const MemberLocation(),
     const MyPage(),
   ];
+
+  Future<void> sendFcmTokenToServer() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+
+      if (user == null || fcmToken == null) {
+        debugPrint('ログインユーザーまたはFCMトークンが取得できませんでした');
+        return;
+      }
+
+      final url = Uri.parse('${httpUrl}fcm_token'); // 末尾のスラッシュ不要
+      final response = await http.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'user_id': user.uid,
+          'fcm_token': fcmToken,
+          'device_type': kIsWeb ? 'web' : 'android',
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        debugPrint('✅ FCMトークンをサーバに送信しました');
+      } else {
+        debugPrint('❌ トークン送信エラー: ${response.statusCode}, ${response.body}');
+      }
+    } catch (e) {
+      debugPrint('❌ 例外発生: $e');
+    }
+  }
+
 
   Future<void> _fetchUnreadCount() async {
     final currentUser = FirebaseAuth.instance.currentUser;
@@ -156,10 +190,11 @@ class _FooterState extends State<Footer> {
 
   @override
   void initState() {
+    super.initState();
     _fetchUnreadCount();
     _connectWebSocket();
+    sendFcmTokenToServer(); // 追加：ログイン後にトークン送信
     _selectedIndex = widget.pageNumber;
-    super.initState();
     for ( var i =0; i < _footerItemNames.length; i++) {
       if(_selectedIndex != i) {
         _bottomNavigationBarItems.add(_UpdateDeactiveState(i));
