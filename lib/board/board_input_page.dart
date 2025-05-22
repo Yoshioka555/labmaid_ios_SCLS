@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../network/url.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class InputBoardPage extends StatefulWidget {
   const InputBoardPage({Key? key}) : super(key: key);
@@ -65,6 +66,7 @@ class _InputBoardPage extends State<InputBoardPage> {
                 Expanded(
                   child: TextField(
                     controller: _contentController,
+                    style: GoogleFonts.notoSansJp(),
                     maxLines: 2,
                     decoration: const InputDecoration(
                       hintText: "連絡事項を入力してください",

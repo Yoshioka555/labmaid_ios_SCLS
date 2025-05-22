@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
-
+import 'package:google_fonts/google_fonts.dart';
 import '../domain/board_data.dart';
 import '../network/url.dart';
 
@@ -272,7 +272,8 @@ class _IndexBoardPage extends State<IndexBoardPage> {
                         width: 1.0,         // 枠線の太さ
                       ),
                     ),
-                    color:  firebaseUserId == board.userId ? Colors.amber : _groupColor(board.group),
+                    //color:  firebaseUserId == board.userId ? Colors.green[100] : _groupColor(board.group),
+                    color:  _groupColor(board.group),
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
                       child: Column(
@@ -309,7 +310,9 @@ class _IndexBoardPage extends State<IndexBoardPage> {
                           const SizedBox(height: 5.0),
                           Text(
                             board.content,
-                            style: const TextStyle(fontSize: 14.0),
+                            style: GoogleFonts.notoSansJp(
+                              fontSize: 14.0,
+                            ),
                           ),
                           const SizedBox(height: 5.0),
                           board.userId == firebaseUserId
@@ -323,6 +326,7 @@ class _IndexBoardPage extends State<IndexBoardPage> {
                                 children: [
                                   TextField(
                                     controller: _formController,
+                                    style: GoogleFonts.notoSansJp(),
                                     maxLines: 2,
                                     decoration: const InputDecoration(
                                       filled: true, // 背景を塗りつぶす
@@ -457,7 +461,6 @@ class _IndexBoardPage extends State<IndexBoardPage> {
             mainAxisSize: MainAxisSize.min, // アイコンとテキストが詰まるようにする
             children: [
               GestureDetector(
-
                 onLongPress: () async {
                   // 長押しでモーダル表示
                   await _fetchAcknowledge(id);
@@ -728,13 +731,13 @@ class _IndexBoardPage extends State<IndexBoardPage> {
 
   Color _groupColor(String group) {
     if (group == 'All') {
-      return Colors.red.shade300;
+      return Colors.red[100]!;
     } else if (group == 'Web班') {
-      return Colors.cyan;
+      return Colors.cyan[100]!;
     } else if (group == 'Network班') {
-      return Colors.yellow;
+      return Colors.yellow[100]!;
     } else if (group == 'Grid班') {
-      return Colors.lightGreen;
+      return Colors.lightGreen[100]!;
     } else {
       return Colors.white;
     }

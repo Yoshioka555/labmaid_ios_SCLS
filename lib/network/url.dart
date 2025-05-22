@@ -1,5 +1,5 @@
-String httpUrl = 'http://10.0.2.2:8000/';
-String wsUrl   = 'ws://10.0.2.2:8000/';
+String httpUrl = 'http://localhost:8000/';
+String wsUrl   = 'http://localhost:8000/';
 
 //ローカル環境用
 // http://localhost:8000/
