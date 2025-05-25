@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.labmaid</string>
+	<string>com.algorithm.labmaid</string>
 	<key>PROJECT_ID</key>
 	<string>labmaid-auth-24a67</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:759280648025:ios:d6217cd127262db7161648</string>
+	<string>1:759280648025:ios:69d8f997edc418be161648</string>
 </dict>
 </plist>

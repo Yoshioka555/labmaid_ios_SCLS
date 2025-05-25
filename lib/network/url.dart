@@ -1,5 +1,5 @@
-String httpUrl = 'http://10.0.2.2:8000/';
-String wsUrl   = 'ws://10.0.2.2:8000/';
+String httpUrl = 'https://sui.al.kansai-u.ac.jp/api/';
+String wsUrl   = 'wss://sui.al.kansai-u.ac.jp/api/';
 
 //ローカル環境用
 // http://localhost:8000/

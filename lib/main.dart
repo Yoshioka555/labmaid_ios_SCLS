@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -10,8 +11,12 @@ import 'login/login_page.dart'; // ログインページのインポート
 import 'package:flutter/foundation.dart';
 import 'firebase_options.dart'; // Firebaseオプションのインポート
 import 'shared/constants.dart'; // 定数のインポート
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'dart:async';
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+}
 
 Future<void> main() async {
   final startupTimer = Stopwatch()..start();
@@ -40,7 +45,9 @@ Future<void> main() async {
     // 位置情報の許可をリクエスト
     await requestLocationPermission();
     await initializeBackgroundService(); // バックグラウンドサービスの初期化
-    //FirebaseMessaging.instance.requestPermission();
+    FirebaseMessaging.instance.requestPermission();
+    // バックグラウンド通知の設定
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   }
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
