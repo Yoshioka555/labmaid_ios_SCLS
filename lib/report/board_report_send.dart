@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../network/url.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SendReportPage extends StatefulWidget {
   const SendReportPage({Key? key}) : super(key: key);
@@ -101,6 +102,7 @@ class _SendReportPage extends State<SendReportPage> {
               child: TextField(
                 maxLength: _maxLength,
                 controller: _contentController,
+                style: GoogleFonts.notoSansJp(),
                 maxLines: 2,
                 decoration: const InputDecoration(
                   hintText: "研究進捗を入力してください",

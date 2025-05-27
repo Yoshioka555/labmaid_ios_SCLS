@@ -5,6 +5,7 @@ import 'package:labmaid/user/edit_user_model.dart';
 import 'package:provider/provider.dart';
 import '../header_footer_drawer/footer.dart';
 import '../pick_export/pick_image_export.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class EditMyPage extends StatefulWidget {
   final UserData myData;
@@ -120,6 +121,7 @@ class _EditMyPageState extends State<EditMyPage> {
                                   focusNode: _focusNode,
                                   // TextFieldにFocusNodeを設定
                                   controller: _nameController,
+                                  style: GoogleFonts.notoSansJp(),
                                   decoration: const InputDecoration(
                                     labelText: '名前(苗字のみ)',
                                     icon: Icon(Icons.person),

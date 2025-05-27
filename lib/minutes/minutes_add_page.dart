@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
-
+import 'package:google_fonts/google_fonts.dart';
 import 'package:labmaid/domain/user_data.dart';
 
 import '../network/url.dart';
@@ -92,6 +92,7 @@ class _AddMemoPageState extends State<AddMemoPage> {
                     ),
                     child: TextField(
                       controller: _titleController,
+                      style: GoogleFonts.notoSansJp(),
                     ),
                   ),
                   const SizedBox(

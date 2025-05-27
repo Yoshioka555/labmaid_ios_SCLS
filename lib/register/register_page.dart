@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import '../domain/pick_image_data.dart';
 import '../pick_export/pick_image_export.dart';
-
+import 'package:google_fonts/google_fonts.dart';
 import '../header_footer_drawer/footer.dart';
 import 'register_model.dart';
 
@@ -166,6 +166,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 const SizedBox(height: 16),
                                 TextField(
                                   controller: model.nameController,
+                                  style: GoogleFonts.notoSansJp(),
                                   decoration: const InputDecoration(
                                     labelText: '名前 (苗字のみ)',
                                     icon: Icon(Icons.person),

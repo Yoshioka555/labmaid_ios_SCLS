@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:google_fonts/google_fonts.dart';
 import '../domain/memo_data.dart';
 import '../header_footer_drawer/footer.dart';
 import '../network/url.dart';
@@ -88,6 +88,7 @@ class _EditMemoPageState extends State<EditMemoPage> {
                   ),
                   TextField(
                     controller: _titleController,
+                    style: GoogleFonts.notoSansJp(),
                     decoration: InputDecoration(
                       labelText: 'タイトル',
                       hintText: 'タイトルを入力',
