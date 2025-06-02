@@ -1,5 +1,5 @@
 //旧手法
-
+/*
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_background_service/flutter_background_service.dart';
@@ -190,7 +190,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
   await postLocation();
   return true;
 }
-
+*/
 /*
 //旧手法 実験用
 
@@ -361,7 +361,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
 }
 */
 
-/*
+
 //新手法 実験用
 import 'dart:async';
 import 'dart:convert';
@@ -520,7 +520,7 @@ Future<void> attendanceUpdate(String updateStatus) async {
     print('[PATCH ERROR] 更新失敗: $e');
   }
 }
-*/
+
 //新手法
 /*
 
