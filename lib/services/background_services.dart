@@ -1,5 +1,5 @@
 //旧手法
-/*
+
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_background_service/flutter_background_service.dart';
@@ -33,13 +33,12 @@ Future initializeBackgroundService() async {
 // バックグラウンドで実行する関数
 @pragma('vm:entry-point')
 void onStart(ServiceInstance service) async {
-  Timer.periodic(const Duration(minutes: 1), (timer) async {
+  Timer.periodic(const Duration(minutes: 30), (timer) async {
     if (service is AndroidServiceInstance) {
       if (await service.isForegroundService() == false) {
         return;
       }
     }
-
     // 位置情報を取得してPOSTする処理
     await postLocation();
   });
@@ -190,7 +189,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
   await postLocation();
   return true;
 }
-*/
+
 /*
 //旧手法 実験用
 
@@ -361,7 +360,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
 }
 */
 
-
+/*
 //新手法 実験用
 import 'dart:async';
 import 'dart:convert';
@@ -520,7 +519,7 @@ Future<void> attendanceUpdate(String updateStatus) async {
     print('[PATCH ERROR] 更新失敗: $e');
   }
 }
-
+*/
 //新手法
 /*
 
