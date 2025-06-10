@@ -33,7 +33,7 @@ Future initializeBackgroundService() async {
 // バックグラウンドで実行する関数
 @pragma('vm:entry-point')
 void onStart(ServiceInstance service) async {
-  Timer.periodic(const Duration(minutes: 30), (timer) async {
+  Timer.periodic(const Duration(minutes: 5), (timer) async {
     if (service is AndroidServiceInstance) {
       if (await service.isForegroundService() == false) {
         return;
@@ -116,7 +116,7 @@ Future<void> postLocation() async {
     String location;
     if (position == null) {
       // 位置情報が許可されていない場合は「キャンパス外」に設定
-      location = 'キャンパス外';
+      location = '位置情報が許可されていません';
     } else {
       // 位置情報が許可されている場合は通常の処理
       location = _checkDistance(position);
