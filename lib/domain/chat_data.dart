@@ -153,7 +153,7 @@ class GroupChatMember {
       status: json['status'] as String,
       imageURL: json['image_url'] as String,
       imageName: json['image_name'] as String,
-      join: true,
+      join: false,
     );
   }
 

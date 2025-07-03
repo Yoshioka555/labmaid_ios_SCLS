@@ -20,7 +20,7 @@ DateTime getNow() {
   }
 }
 */
-
+/*
 Future initializeBackgroundService() async {
   final service = FlutterBackgroundService();
   await service.configure(
@@ -51,6 +51,7 @@ void onStart(ServiceInstance service) async {
     await Future.delayed(Duration(minutes: waitMinutes));
   }
 }
+*/
 
 
 Future<int> _evaluateAndRun() async {
@@ -157,7 +158,7 @@ String _checkDistance(Position position) {
   if (forthDistance <= 100) return '第４学舎周辺';
   if (libraryDistance <= 20) return '図書館周辺';
   if (mealDistance <= 10) return '凛風館周辺';
-  if (centerDistance <= 1200) return 'キャンパス内';
+  if (centerDistance <= 700) return 'キャンパス内';
   return 'キャンパス外';
 }
 

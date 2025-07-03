@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:labmaid/services/background_services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'header_footer_drawer/footer.dart'; // フッターページのインポート
@@ -16,6 +17,10 @@ import 'dart:async';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
+  if (message.data['trigger'] == 'gps_check') {
+    // import してあるはず
+    await postLocation();
+  }
 }
 
 Future<void> main() async {
@@ -24,15 +29,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Webプラットフォームの場合、Firebaseを初期化
-  if(kIsWeb) {
+  if (kIsWeb) {
     await Firebase.initializeApp(
         options: FirebaseOptions(
-          apiKey: Constants.apiKey,
-          appId: Constants.appId,
-          messagingSenderId: Constants.messagingSenderId,
-          projectId: Constants.projectId,
-        )
-    );
+      apiKey: Constants.apiKey,
+      appId: Constants.appId,
+      messagingSenderId: Constants.messagingSenderId,
+      projectId: Constants.projectId,
+    ));
   }
   // その他のプラットフォームの場合、デフォルトのFirebaseオプションを使用して初期化
   else {
@@ -44,10 +48,15 @@ Future<void> main() async {
     //debugPrint('FCM Token: $fcmToken');
     // 位置情報の許可をリクエスト
     await requestLocationPermission();
-    await initializeBackgroundService(); // バックグラウンドサービスの初期化
+    //await initializeBackgroundService(); // バックグラウンドサービスの初期化
     FirebaseMessaging.instance.requestPermission();
     // バックグラウンド通知の設定
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onMessage.listen((RemoteMessage msg) {
+      if (msg.data['trigger'] == 'gps_check') {
+        postLocation();
+      }
+    });
   }
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -56,9 +65,7 @@ Future<void> main() async {
   });
 
   // MyAppウィジェットをルートとして実行
-  runApp(
-      const MyApp()
-  );
+  runApp(const MyApp());
 }
 
 Future<void> requestLocationPermission() async {
@@ -90,7 +97,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return MaterialApp(
       // ローカライズデリゲートの設定
       localizationsDelegates: const [
@@ -102,8 +108,10 @@ class MyApp extends StatelessWidget {
       supportedLocales: const [
         Locale('ja', ''), // 日本語
       ],
-      locale: const Locale('ja'), // デフォルトロケールを日本語に設定
-      title: 'Labmaid', // アプリのタイトル
+      locale: const Locale('ja'),
+      // デフォルトロケールを日本語に設定
+      title: 'Labmaid',
+      // アプリのタイトル
       debugShowCheckedModeBanner: false,
       // デバッグモードのバナーを非表示
       //テーマを白にして、マテリアルデザイン３を適応しています
@@ -127,7 +135,6 @@ class MyApp extends StatelessWidget {
         // Firebase Authの状態を監視するStreamBuilder
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
-
           // 接続状態が待機中の場合、空のSizedBoxを表示
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const CircularProgressIndicator();
