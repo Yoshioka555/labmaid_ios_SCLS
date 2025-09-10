@@ -58,7 +58,8 @@ class _AttendanceManagementPageWeb extends State<AttendanceManagementPageWeb> {
               .map((dynamic json) => UserAttendanceData.fromJson(json))
               .where((user) => ![
             'tERUcUIEJAcS8kHqvsxsighdDs93',  // 旧ahi
-            'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2'   // 旧徳永
+            'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2',   // 旧徳永
+            'Ag7hbyi5FbhcyGjSk8OwTBSepRU2', // poom
           ].contains(user.id))
               .toList();
         });

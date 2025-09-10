@@ -30,7 +30,8 @@ class _AddRoomPage extends State<AddRoomPage> {
         .where((user) => user.group == targetGroup)
         .where((user) => ![
               'tERUcUIEJAcS8kHqvsxsighdDs93', // 旧ahi
-              'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2' // 旧徳永
+              'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2', // 旧徳永
+              'Ag7hbyi5FbhcyGjSk8OwTBSepRU2', //poom
             ].contains(user.id))
         .toList();
   }

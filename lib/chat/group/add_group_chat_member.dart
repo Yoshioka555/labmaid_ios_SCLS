@@ -63,8 +63,9 @@ class _ChatMemberAddPage extends State<ChatMemberAddPage> {
     // ✨ 非表示にしたいIDを除外
     final filteredMembers = widget.groupChatNotUsers
         .where((user) => ![
-      'tERUcUIEJAcS8kHqvsxsighdDs93', // ahi
-      'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2', // 徳永
+      'tERUcUIEJAcS8kHqvsxsighdDs93', // 旧ahi
+      'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2', // 旧徳永
+      'Ag7hbyi5FbhcyGjSk8OwTBSepRU2', // poom
     ].contains(user.id))
         .toList();
 

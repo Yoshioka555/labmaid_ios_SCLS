@@ -41,6 +41,7 @@ class GeoLocationIndexPageState extends State<GeoLocationIndexPage> {
               .where((user) => ![
                     'tERUcUIEJAcS8kHqvsxsighdDs93', //旧ahi
                     'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2', //旧徳永
+                    'Ag7hbyi5FbhcyGjSk8OwTBSepRU2', //poom
                   ].contains(user.id))
               .toList();
         });

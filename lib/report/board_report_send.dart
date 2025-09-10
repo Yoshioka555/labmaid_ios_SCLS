@@ -47,8 +47,9 @@ class _SendReportPage extends State<SendReportPage> {
             user['grade'] == 'D2' ||
             user['grade'] == 'D3' ||
             user['grade'] == '教授') &&
-            user['id'] != 'tERUcUIEJAcS8kHqvsxsighdDs93' && // ahi
-            user['id'] != 'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2')     // 徳永
+            user['id'] != 'tERUcUIEJAcS8kHqvsxsighdDs93' && // 旧ahi
+            user['id'] != 'EhnbxQiKyzWqJ9fzYGcFbY5zZnc2' && //旧徳永
+            user['id'] != 'Ag7hbyi5FbhcyGjSk8OwTBSepRU2')     // poom
             .map<Map<String, String>>((user) {
           return {
             'name': user['name'] as String,
