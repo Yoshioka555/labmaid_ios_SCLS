@@ -1,151 +1,213 @@
-import 'dart:ui';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:labmaid/services/background_services.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'header_footer_drawer/footer.dart'; // フッターページのインポート
-import 'login/login_page.dart'; // ログインページのインポート
-import 'package:flutter/foundation.dart';
-import 'firebase_options.dart'; // Firebaseオプションのインポート
-import 'shared/constants.dart'; // 定数のインポート
+// lib/main.dart
 import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+import 'package:permission_handler/permission_handler.dart';
+import 'package:workmanager/workmanager.dart';
+import 'package:background_task/background_task.dart';
+
+import 'firebase_options.dart';
+import 'header_footer_drawer/footer.dart';
+import 'login/login_page.dart';
+
+// あなたの既存処理（位置を取得してサーバにPOSTする）
+import 'package:labmaid/services/background_services.dart';
+
+// -------- Workmanager (Android) 用コールバック --------
+const _wmUniqueId = 'wm_postlocation_unique';
+const _wmTaskName  = 'wm_postlocation_task';
 
 @pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-  if (message.data['trigger'] == 'gps_check') {
-    // import してあるはず
-    await postLocation();
-  }
+void _wmDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      await postLocation(); // ★ 15分おきタスクで実行
+      return true;
+    } catch (e, st) {
+      debugPrint('WM error: $e\n$st');
+      return false;
+    }
+  });
 }
+
+// -------- background_task（iOS/Android）用バックグラウンドハンドラ --------
+// OS側のロケーションイベントで呼ばれるだけ（距離計算などはしない）
+@pragma('vm:entry-point')
+void backgroundHandler(Location data) {
+  // BG isolate なので async は Future() でラップ
+  Future(() async {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      await postLocation(); // ★ 移動イベントで実行
+    } catch (e, st) {
+      // 失敗しても次で再トライされるのでログだけ
+      debugPrint('BG background_task error: $e\n$st');
+    }
+  });
+}
+
+// -------- FCM BG ハンドラ（警告抑止用の no-op） --------
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage _) async {}
 
 Future<void> main() async {
-  final startupTimer = Stopwatch()..start();
-  // Flutterエンジンが初期化されるまで待機
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Webプラットフォームの場合、Firebaseを初期化
-  if (kIsWeb) {
-    await Firebase.initializeApp(
-        options: FirebaseOptions(
-      apiKey: Constants.apiKey,
-      appId: Constants.appId,
-      messagingSenderId: Constants.messagingSenderId,
-      projectId: Constants.projectId,
-    ));
-  }
-  // その他のプラットフォームの場合、デフォルトのFirebaseオプションを使用して初期化
-  else {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+  // FCM BG ハンドラは先に登録（警告抑止）
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  // 前景用 Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // === background_task: コールバック登録（iOS/Android共通） ===
+  await BackgroundTask.instance.setBackgroundHandler(backgroundHandler);
+
+  // === Android: Workmanager 初期化 & 15分おき登録 ===
+  if (Platform.isAndroid) {
+    await Workmanager().initialize(_wmDispatcher, isInDebugMode: kDebugMode);
+    await Workmanager().cancelByUniqueName(_wmUniqueId);
+    await Workmanager().registerPeriodicTask(
+      _wmUniqueId,
+      _wmTaskName,
+      frequency: const Duration(minutes: 15),            // 最短
+      constraints: Constraints(
+        networkType: NetworkType.connected,              // ネット接続時のみ
+      ),
     );
-    //デバイスのトークンを取得
-    //final fcmToken = await FirebaseMessaging.instance.getToken();
-    //debugPrint('FCM Token: $fcmToken');
-    // 位置情報の許可をリクエスト
-    await requestLocationPermission();
-    //await initializeBackgroundService(); // バックグラウンドサービスの初期化
-    FirebaseMessaging.instance.requestPermission();
-    // バックグラウンド通知の設定
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    FirebaseMessaging.onMessage.listen((RemoteMessage msg) {
-      if (msg.data['trigger'] == 'gps_check') {
-        postLocation();
-      }
-    });
   }
 
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    startupTimer.stop();
-    print('アプリ起動時間：${startupTimer.elapsedMilliseconds}ms');
-  });
-
-  // MyAppウィジェットをルートとして実行
   runApp(const MyApp());
+
+  // アプリ起動直後：権限取得と background_task 起動、+ 初回ポスト
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await _ensurePermissions();
+
+    // Android 13+ の通知権限（ForegroundServiceの通知表示用）
+    if (Platform.isAndroid) {
+      await Permission.notification.request();
+      // ForegroundService通知の文言（任意）
+      await BackgroundTask.instance.setAndroidNotification(
+        title: 'Location tracking',
+        message: 'Running background location',
+      );
+    }
+
+    // ── 背景監視開始（タスクキルでも動かしたいなら true）──
+    await BackgroundTask.instance.start(
+      isEnabledEvenIfKilled: true, // iOS: Always許可が必要
+    );
+
+    // 起動時に一度だけ即POST（任意）
+    try {
+      await postLocation();
+      debugPrint('▶️ Foreground postLocation completed');
+    } catch (e, st) {
+      debugPrint('⚠️ Foreground postLocation error: $e\n$st');
+    }
+  });
 }
 
-Future<void> requestLocationPermission() async {
-  // フォアグラウンドの位置情報権限をリクエスト
-  var locationStatus = await Permission.location.status;
-  if (locationStatus.isDenied) {
-    locationStatus = await Permission.location.request();
+Future<void> _ensurePermissions() async {
+  // 位置情報（使用中）
+  var when = await Permission.locationWhenInUse.status;
+  if (!when.isGranted) {
+    when = await Permission.locationWhenInUse.request();
+    if (!when.isGranted) {
+      debugPrint('🛑 locationWhenInUse denied');
+      return;
+    }
+  }
+  // 位置情報（常に）— iOSで「タスク切りでも動作」させるなら必須
+  var always = await Permission.locationAlways.status;
+  if (!always.isGranted) {
+    always = await Permission.locationAlways.request();
+  }
+  debugPrint('📍 locationAlways: ${always.name}');
+}
+
+// ───────────────────────────────────────────────────────────
+// ここから：復帰のたびに postLocation を実行するラッパー
+// ───────────────────────────────────────────────────────────
+class _AppLifecycleHook extends StatefulWidget {
+  const _AppLifecycleHook({required this.child, super.key});
+  final Widget child;
+  @override
+  State<_AppLifecycleHook> createState() => _AppLifecycleHookState();
+}
+
+class _AppLifecycleHookState extends State<_AppLifecycleHook>
+    with WidgetsBindingObserver {
+  bool _posting = false; // 二重起動ガード（任意）
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
   }
 
-  // フォアグラウンド位置情報が許可されている場合のみ、バックグラウンドの権限をリクエスト
-  if (locationStatus.isGranted) {
-    var backgroundStatus = await Permission.locationAlways.status;
-    if (backgroundStatus.isDenied) {
-      backgroundStatus = await Permission.locationAlways.request();
-    }
-
-    if (backgroundStatus.isGranted) {
-      print("バックグラウンドでの位置情報アクセスが許可されました。");
-    } else {
-      print("バックグラウンドでの位置情報アクセスが拒否されました。");
-    }
-  } else {
-    print("位置情報のアクセスが拒否されました。");
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (_posting) return;
+      _posting = true;
+      postLocation().catchError((e, st) {
+        debugPrint('postLocation on resume error: $e\n$st');
+      }).whenComplete(() {
+        _posting = false;
+        debugPrint('▶️ postLocation on resume');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      // ローカライズデリゲートの設定
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      // サポートされるロケールの設定
-      supportedLocales: const [
-        Locale('ja', ''), // 日本語
-      ],
+      supportedLocales: const [Locale('ja')],
       locale: const Locale('ja'),
-      // デフォルトロケールを日本語に設定
-      title: 'Labmaid',
-      // アプリのタイトル
       debugShowCheckedModeBanner: false,
-      // デバッグモードのバナーを非表示
-      //テーマを白にして、マテリアルデザイン３を適応しています
-      //テキストエラーや背景色を設定しなくても、自動的にいい感じの色味にしてくれる
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.white,
+      home: _AppLifecycleHook( // ← ここで包むだけ！
+        child: StreamBuilder<User?>(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (context, s) {
+            if (s.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (s.hasData) return const Footer(pageNumber: 0);
+            return const LoginPage();
+          },
         ),
-        //MaterialDesign3
-        useMaterial3: true,
-      ),
-      scrollBehavior: const ScrollBehavior().copyWith(
-        // スクロールデバイスの設定
-        dragDevices: {
-          PointerDeviceKind.trackpad,
-          PointerDeviceKind.mouse,
-          PointerDeviceKind.touch,
-        },
-      ),
-      home: StreamBuilder<User?>(
-        // Firebase Authの状態を監視するStreamBuilder
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snapshot) {
-          // 接続状態が待機中の場合、空のSizedBoxを表示
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const CircularProgressIndicator();
-          }
-          // ユーザーが認証されている場合、フッターページを表示(ログイン維持機能)
-          if (snapshot.hasData) {
-            return const Footer(pageNumber: 0);
-          }
-          // ユーザーが認証されていない場合、ログインページを表示
-          return const LoginPage();
-        },
       ),
     );
   }
