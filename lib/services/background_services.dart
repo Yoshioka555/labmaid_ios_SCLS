@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import '../network/url.dart';
 import '../user/shared_preferences.dart';
+import 'dart:io'; //デバイス判定用
 
 /*
 Future initializeBackgroundService() async {
@@ -103,13 +104,22 @@ String _checkDistance(Position position) {
   double stationDistance = distanceInMeters(position, stationCenter);
 
   if (stationDistance <= 150) return '関大前駅周辺';
-  if (labDistance <= 10) return '研究室周辺';
+
+  if (labDistance <= 15) {
+    if (Platform.isIOS) {
+      return '研究室内'; // iOS の場合
+    } else {
+      return '研究室周辺'; // Android など他OS
+    }
+  }
+
   if (forthDistance <= 100) return '第４学舎周辺';
   if (libraryDistance <= 20) return '図書館周辺';
   if (mealDistance <= 10) return '凛風館周辺';
   if (centerDistance <= 600) return 'キャンパス内';
   return 'キャンパス外';
 }
+
 
 Future<void> postLocation() async {
   try {
@@ -146,8 +156,8 @@ Future<void> postLocation() async {
       }
 
       var uri = Uri.parse('${httpUrl}update_user_location/$firebaseUserId');
-      //実験用に旧ahiに送信
-      //var uri = Uri.parse('${httpUrl}update_user_location/tERUcUIEJAcS8kHqvsxsighdDs93');
+      //android実験用にpoomに送信
+      //var uri = Uri.parse('${httpUrl}update_user_location/Ag7hbyi5FbhcyGjSk8OwTBSepRU2');
 
       Map<String, dynamic> data = {'now_location': location};
       Map<String, String> headers = {'Content-Type': 'application/json'};
