@@ -1,45 +1,17 @@
 // lib/main.dart
 import 'dart:async';
 import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-
 import 'package:permission_handler/permission_handler.dart';
-import 'package:workmanager/workmanager.dart';
 import 'package:background_task/background_task.dart';
-
 import 'firebase_options.dart';
 import 'header_footer_drawer/footer.dart';
 import 'login/login_page.dart';
-
-// あなたの既存処理（位置を取得してサーバにPOSTする）
 import 'package:labmaid/services/background_services.dart';
-
-// -------- Workmanager (Android) 用コールバック --------
-const _wmUniqueId = 'wm_postlocation_unique';
-const _wmTaskName  = 'wm_postlocation_task';
-
-@pragma('vm:entry-point')
-void _wmDispatcher() {
-  Workmanager().executeTask((task, inputData) async {
-    try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      await postLocation(); // ★ 15分おきタスクで実行
-      return true;
-    } catch (e, st) {
-      debugPrint('WM error: $e\n$st');
-      return false;
-    }
-  });
-}
 
 // -------- background_task（iOS/Android）用バックグラウンドハンドラ --------
 // OS側のロケーションイベントで呼ばれるだけ（距離計算などはしない）
@@ -76,20 +48,6 @@ Future<void> main() async {
 
   // === background_task: コールバック登録（iOS/Android共通） ===
   await BackgroundTask.instance.setBackgroundHandler(backgroundHandler);
-
-  // === Android: Workmanager 初期化 & 15分おき登録 ===
-  if (Platform.isAndroid) {
-    await Workmanager().initialize(_wmDispatcher, isInDebugMode: kDebugMode);
-    await Workmanager().cancelByUniqueName(_wmUniqueId);
-    await Workmanager().registerPeriodicTask(
-      _wmUniqueId,
-      _wmTaskName,
-      frequency: const Duration(minutes: 15),            // 最短
-      constraints: Constraints(
-        networkType: NetworkType.connected,              // ネット接続時のみ
-      ),
-    );
-  }
 
   runApp(const MyApp());
 
@@ -144,8 +102,10 @@ Future<void> _ensurePermissions() async {
 // ここから：復帰のたびに postLocation を実行するラッパー
 // ───────────────────────────────────────────────────────────
 class _AppLifecycleHook extends StatefulWidget {
-  const _AppLifecycleHook({required this.child, super.key});
+  const _AppLifecycleHook({required this.child});
+
   final Widget child;
+
   @override
   State<_AppLifecycleHook> createState() => _AppLifecycleHookState();
 }
@@ -186,6 +146,7 @@ class _AppLifecycleHookState extends State<_AppLifecycleHook>
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -197,7 +158,8 @@ class MyApp extends StatelessWidget {
       supportedLocales: const [Locale('ja')],
       locale: const Locale('ja'),
       debugShowCheckedModeBanner: false,
-      home: _AppLifecycleHook( // ← ここで包むだけ！
+      home: _AppLifecycleHook(
+        // ← ここで包むだけ！
         child: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (context, s) {
