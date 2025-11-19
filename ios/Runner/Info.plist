@@ -46,20 +46,9 @@
   <!-- ===== 背景実行（C: BGTaskScheduler + 併用オプション）===== -->
   <key>UIBackgroundModes</key>
   <array>
-    <!-- Option C 必須 -->
-    <string>processing</string>
-    <!-- 併用（任意） -->
     <string>fetch</string>
     <string>remote-notification</string>
     <string>location</string>
-  </array>
-
-  <!-- BGTask の許可識別子（AppDelegate と一致必須） -->
-  <key>BGTaskSchedulerPermittedIdentifiers</key>
-  <array>
-    <string>dev.flutter.background.refresh</string>   <!-- ← Workmanager の refresh 既定ID。入れ忘れると Code=3 -->
-    <string>com.algorithm.labmaid.periodic_task</string>  <!-- ← Option C のあなたの ID -->
-    <string>com.transistorsoft.fetch</string>
   </array>
 
   <!-- ===== 権限説明 ===== -->

@@ -1,5 +1,5 @@
 # グローバルのプラットフォーム
-platform :ios, '14.0'
+platform :ios, '15.0'
 
 # CocoaPods analytics 無効化（Flutter推奨）
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -31,6 +31,9 @@ target 'Runner' do
   use_frameworks!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  # ↓ Firebase SDK をネイティブ(Swift)で使うために追加
+  pod 'Firebase/Auth'
 
   target 'RunnerTests' do
     inherit! :search_paths
